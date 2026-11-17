@@ -1,0 +1,104 @@
+# ==============================================================================
+# AI Pothole Detection & Government Escalation Platform — .gitignore
+# ==============================================================================
+
+# --- Python & Environments ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# --- Testing & Quality ---
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# --- Secrets, Keys & Credentials ---
+.env
+.env.*
+*.pem
+*.key
+*.pkcs12
+*.pfx
+secrets/
+credentials/
+auth/
+*secret*
+*credential*
+*token*
+!*.md
+!*.csv
+
+# --- IDEs & System Artifacts ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Machine Learning Runs & Model Weights ---
+runs/
+yolo_runs/
+*.pt
+*.onnx
+*.engine
+*.torchscript
+wandb/
+
+# --- Large Dataset Binaries (PNG Images & MP4 Videos) ---
+# Image binaries (665 PNGs ~334 MB duplicated in 3 locations) are excluded
+# to keep repository size lean (<15 MB) and avoid Git LFS bandwidth limits.
+# Use scripts/reconstruct_dataset.py or the dataset transfer archive to populate.
+Dataset/images/*.png
+Dataset_Cleaned/images/*.png
+dataset_yolo/images/train/*.png
+dataset_yolo/images/val/*.png
+dataset_yolo/images/test/*.png
+Dataset/Videos/*.mp4
+
+# Track directory structure
+!Dataset/images/.gitkeep
+!Dataset_Cleaned/images/.gitkeep
+!dataset_yolo/images/train/.gitkeep
+!dataset_yolo/images/val/.gitkeep
+!dataset_yolo/images/test/.gitkeep
+!Dataset/Videos/.gitkeep
+
+# Ensure all annotations, labels, configs, and manifests are tracked
+!Dataset/annotations/*.xml
+!Dataset_Cleaned/annotations/*.xml
+!dataset_yolo/labels/train/*.txt
+!dataset_yolo/labels/val/*.txt
+!dataset_yolo/labels/test/*.txt
+!dataset_yolo/data.yaml

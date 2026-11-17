@@ -1,0 +1,11 @@
+# Ultralytics YOLO Dataset Configuration
+# AI Pothole Detection Platform — Phase 1, Checkpoint 3
+
+path: D:/PothHole Detection/dataset_yolo
+train: images/train
+val: images/val
+test: images/test
+
+nc: 1
+names:
+  0: pothole

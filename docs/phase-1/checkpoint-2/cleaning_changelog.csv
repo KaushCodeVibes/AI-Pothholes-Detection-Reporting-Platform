@@ -1,0 +1,27 @@
+xml_filename,image_filename,object_index,action,original_coords,cleaned_coords,reason
+potholes120.xml,potholes120.png,1,COORDINATE CLAMPED,"[0, 79, 79, 146]","[1, 79, 79, 146]",Clamped xmin from 0 to 1
+potholes127.xml,potholes127.png,2,COORDINATE CLAMPED,"[0, 306, 69, 374]","[1, 306, 69, 374]",Clamped xmin from 0 to 1
+potholes14.xml,potholes14.png,2,COORDINATE CLAMPED,"[0, 1, 43, 34]","[1, 1, 43, 34]",Clamped xmin from 0 to 1
+potholes196.xml,potholes196.png,1,COORDINATE CLAMPED,"[0, 331, 88, 400]","[1, 331, 88, 400]",Clamped xmin from 0 to 1
+potholes207.xml,potholes207.png,1,COORDINATE CLAMPED,"[0, 37, 75, 67]","[1, 37, 75, 67]",Clamped xmin from 0 to 1
+potholes210.xml,potholes210.png,2,COORDINATE CLAMPED,"[0, 7, 38, 29]","[1, 7, 38, 29]",Clamped xmin from 0 to 1
+potholes214.xml,potholes214.png,11,COORDINATE CLAMPED,"[312, 130, 401, 148]","[312, 130, 400, 148]",Clamped xmax from 401 to 400
+potholes301.xml,potholes301.png,4,COORDINATE CLAMPED,"[0, 45, 29, 62]","[1, 45, 29, 62]",Clamped xmin from 0 to 1
+potholes302.xml,potholes302.png,1,COORDINATE CLAMPED,"[0, 100, 25, 134]","[1, 100, 25, 134]",Clamped xmin from 0 to 1
+potholes37.xml,potholes37.png,1,COORDINATE CLAMPED,"[0, 229, 182, 338]","[1, 229, 182, 338]",Clamped xmin from 0 to 1
+potholes380.xml,potholes380.png,2,COORDINATE CLAMPED,"[0, 117, 27, 131]","[1, 117, 27, 131]",Clamped xmin from 0 to 1
+potholes383.xml,potholes383.png,1,COORDINATE CLAMPED,"[0, 109, 25, 132]","[1, 109, 25, 132]",Clamped xmin from 0 to 1
+potholes477.xml,potholes477.png,3,COORDINATE CLAMPED,"[193, 0, 210, 11]","[193, 1, 210, 11]",Clamped ymin from 0 to 1
+potholes483.xml,potholes483.png,1,COORDINATE CLAMPED,"[0, 26, 20, 38]","[1, 26, 20, 38]",Clamped xmin from 0 to 1
+potholes483.xml,potholes483.png,3,COORDINATE CLAMPED,"[47, 0, 65, 6]","[47, 1, 65, 6]",Clamped ymin from 0 to 1
+potholes483.xml,potholes483.png,5,COORDINATE CLAMPED,"[20, 0, 39, 6]","[20, 1, 39, 6]",Clamped ymin from 0 to 1
+potholes483.xml,potholes483.png,7,COORDINATE CLAMPED,"[0, 2, 9, 8]","[1, 2, 9, 8]",Clamped xmin from 0 to 1
+potholes525.xml,potholes525.png,3,COORDINATE CLAMPED,"[229, 0, 266, 23]","[229, 1, 266, 23]",Clamped ymin from 0 to 1
+potholes537.xml,potholes537.png,2,COORDINATE CLAMPED,"[0, 191, 43, 227]","[1, 191, 43, 227]",Clamped xmin from 0 to 1
+potholes575.xml,potholes575.png,3,COORDINATE CLAMPED,"[0, 313, 57, 368]","[1, 313, 57, 368]",Clamped xmin from 0 to 1
+potholes58.xml,potholes58.png,2,EXCLUDED (DELETED),"[273, 164, 273, 165]",N/A,"False single-click annotation artifact (1x2 px point at 273, 164)"
+potholes580.xml,potholes580.png,1,COORDINATE CLAMPED,"[0, 120, 55, 173]","[1, 120, 55, 173]",Clamped xmin from 0 to 1
+potholes584.xml,potholes584.png,3,COORDINATE CLAMPED,"[0, 94, 79, 156]","[1, 94, 79, 156]",Clamped xmin from 0 to 1
+potholes625.xml,potholes625.png,2,COORDINATE CLAMPED,"[307, 0, 392, 27]","[307, 1, 392, 27]",Clamped ymin from 0 to 1
+potholes75.xml,potholes75.png,4,COORDINATE CLAMPED,"[0, 16, 112, 79]","[1, 16, 112, 79]",Clamped xmin from 0 to 1
+potholes8.xml,potholes8.png,2,COORDINATE CLAMPED,"[0, 71, 33, 115]","[1, 71, 33, 115]",Clamped xmin from 0 to 1
