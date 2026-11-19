@@ -1,0 +1,110 @@
+[
+  {
+    "frame_id": "ruralRoad_potHoles_f000000",
+    "video_id": "ruralRoad_potHoles",
+    "frame_number": 0,
+    "timestamp_sec": 0.0,
+    "bbox": [
+      200.0,
+      150.0,
+      280.0,
+      200.0
+    ],
+    "confidence": 0.85,
+    "class_id": 0,
+    "class_name": "pothole",
+    "width": 80.0,
+    "height": 50.0,
+    "area": 4000.0
+  },
+  {
+    "frame_id": "ruralRoad_potHoles_f000025",
+    "video_id": "ruralRoad_potHoles",
+    "frame_number": 25,
+    "timestamp_sec": 1.0,
+    "bbox": [
+      205.0,
+      170.0,
+      290.0,
+      225.0
+    ],
+    "confidence": 0.8,
+    "class_id": 0,
+    "class_name": "pothole",
+    "width": 85.0,
+    "height": 55.0,
+    "area": 4675.0
+  },
+  {
+    "frame_id": "ruralRoad_potHoles_f000050",
+    "video_id": "ruralRoad_potHoles",
+    "frame_number": 50,
+    "timestamp_sec": 2.0,
+    "bbox": [
+      210.0,
+      190.0,
+      300.0,
+      250.0
+    ],
+    "confidence": 0.75,
+    "class_id": 0,
+    "class_name": "pothole",
+    "width": 90.0,
+    "height": 60.0,
+    "area": 5400.0
+  },
+  {
+    "frame_id": "ruralRoad_potHoles_f000075",
+    "video_id": "ruralRoad_potHoles",
+    "frame_number": 75,
+    "timestamp_sec": 3.0,
+    "bbox": [
+      215.0,
+      210.0,
+      310.0,
+      275.0
+    ],
+    "confidence": 0.7,
+    "class_id": 0,
+    "class_name": "pothole",
+    "width": 95.0,
+    "height": 65.0,
+    "area": 6175.0
+  },
+  {
+    "frame_id": "ruralRoad_potHoles_f000100",
+    "video_id": "ruralRoad_potHoles",
+    "frame_number": 100,
+    "timestamp_sec": 4.0,
+    "bbox": [
+      220.0,
+      230.0,
+      320.0,
+      300.0
+    ],
+    "confidence": 0.65,
+    "class_id": 0,
+    "class_name": "pothole",
+    "width": 100.0,
+    "height": 70.0,
+    "area": 7000.0
+  },
+  {
+    "frame_id": "ruralRoad_potHoles_f000200",
+    "video_id": "ruralRoad_potHoles",
+    "frame_number": 200,
+    "timestamp_sec": 8.0,
+    "bbox": [
+      400.0,
+      160.0,
+      480.0,
+      210.0
+    ],
+    "confidence": 0.9,
+    "class_id": 0,
+    "class_name": "pothole",
+    "width": 80.0,
+    "height": 50.0,
+    "area": 4000.0
+  }
+]

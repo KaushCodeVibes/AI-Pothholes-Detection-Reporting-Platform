@@ -110,3 +110,6 @@ data/processed/frames/*
 # Ensure metadata, summaries, and GPS files are tracked
 !data/processed/metadata/
 !data/processed/gps/
+!data/processed/detections/
+!data/processed/tracks/
+!data/processed/deduplication/

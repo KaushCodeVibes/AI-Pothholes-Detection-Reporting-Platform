@@ -1,0 +1,11 @@
+frame_id,video_id,frame_number,timestamp_sec,bbox,confidence,class_id,class_name,width,height,area
+cityRoad_potHoles-side_f000000,cityRoad_potHoles-side,0,0.0,"[200.0, 150.0, 280.0, 200.0]",0.85,0,pothole,80.0,50.0,4000.0
+cityRoad_potHoles-side_f000025,cityRoad_potHoles-side,25,1.0,"[205.0, 170.0, 290.0, 225.0]",0.8,0,pothole,85.0,55.0,4675.0
+cityRoad_potHoles-side_f000050,cityRoad_potHoles-side,50,2.0,"[210.0, 190.0, 300.0, 250.0]",0.75,0,pothole,90.0,60.0,5400.0
+cityRoad_potHoles-side_f000075,cityRoad_potHoles-side,75,3.0,"[215.0, 210.0, 310.0, 275.0]",0.7,0,pothole,95.0,65.0,6175.0
+cityRoad_potHoles-side_f000100,cityRoad_potHoles-side,100,4.0,"[220.0, 230.0, 320.0, 300.0]",0.65,0,pothole,100.0,70.0,7000.0
+cityRoad_potHoles-side_f000200,cityRoad_potHoles-side,200,8.0,"[400.0, 160.0, 480.0, 210.0]",0.9,0,pothole,80.0,50.0,4000.0
+cityRoad_potHoles-side_f000225,cityRoad_potHoles-side,225,9.0,"[408.0, 178.0, 492.0, 232.0]",0.86,0,pothole,84.0,54.0,4536.0
+cityRoad_potHoles-side_f000250,cityRoad_potHoles-side,250,10.0,"[416.0, 196.0, 504.0, 254.0]",0.82,0,pothole,88.0,58.0,5104.0
+cityRoad_potHoles-side_f000275,cityRoad_potHoles-side,275,11.0,"[424.0, 214.0, 516.0, 276.0]",0.78,0,pothole,92.0,62.0,5704.0
+cityRoad_potHoles-side_f000300,cityRoad_potHoles-side,300,12.0,"[432.0, 232.0, 528.0, 298.0]",0.74,0,pothole,96.0,66.0,6336.0

@@ -1,0 +1,65 @@
+{
+  "deduplication_parameters": {
+    "max_distance_meters": 20.0,
+    "require_synchronized_gps": true
+  },
+  "statistics": {
+    "total_observations_analyzed": 6,
+    "candidate_duplicate_groups_count": 0,
+    "observations_in_duplicate_groups": 0,
+    "unique_observations_count": 0,
+    "unmatchable_observations_insufficient_gps_count": 6
+  },
+  "candidate_duplicate_groups": [],
+  "unique_observation_ids": [],
+  "unmatchable_observation_ids": [
+    {
+      "observation_id": "cityRoad_potHoles-side_obs_0002",
+      "video_id": "cityRoad_potHoles-side",
+      "gps_sync_statuses": [
+        "NO_GPS_DATA"
+      ],
+      "reason": "Missing or unreliable GPS synchronization"
+    },
+    {
+      "observation_id": "cityRoad_potHoles-side_obs_0001",
+      "video_id": "cityRoad_potHoles-side",
+      "gps_sync_statuses": [
+        "NO_GPS_DATA"
+      ],
+      "reason": "Missing or unreliable GPS synchronization"
+    },
+    {
+      "observation_id": "cityRoad_potHoles_obs_0002",
+      "video_id": "cityRoad_potHoles",
+      "gps_sync_statuses": [
+        "NO_GPS_DATA"
+      ],
+      "reason": "Missing or unreliable GPS synchronization"
+    },
+    {
+      "observation_id": "cityRoad_potHoles_obs_0001",
+      "video_id": "cityRoad_potHoles",
+      "gps_sync_statuses": [
+        "NO_GPS_DATA"
+      ],
+      "reason": "Missing or unreliable GPS synchronization"
+    },
+    {
+      "observation_id": "ruralRoad_potHoles_obs_0002",
+      "video_id": "ruralRoad_potHoles",
+      "gps_sync_statuses": [
+        "NO_GPS_DATA"
+      ],
+      "reason": "Missing or unreliable GPS synchronization"
+    },
+    {
+      "observation_id": "ruralRoad_potHoles_obs_0001",
+      "video_id": "ruralRoad_potHoles",
+      "gps_sync_statuses": [
+        "NO_GPS_DATA"
+      ],
+      "reason": "Missing or unreliable GPS synchronization"
+    }
+  ]
+}

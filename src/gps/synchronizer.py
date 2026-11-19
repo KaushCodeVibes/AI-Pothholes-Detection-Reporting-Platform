@@ -4,10 +4,10 @@ AI Pothole Detection & Government Escalation Platform — Phase 3
 
 Implements:
 - Nearest-timestamp matching
-- Linear spherical interpolation (geodesic/linear) for trajectory coordinates
+- Linear latitude/longitude interpolation (planar approximation suitable for intervals <= 5s)
 - Angular interpolation for vehicle heading
 - Strict safety bounds checking and unreliability markers
-- Explicit confidence radius calculation & disclaimer
+- Provisional heuristic confidence radius calculation & disclaimer
 """
 from bisect import bisect_left
 from datetime import datetime, timedelta, timezone

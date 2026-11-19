@@ -43,3 +43,15 @@
   4. Implement linear coordinate and circular heading interpolation with a strict max gap threshold (default 5.0s); label dropouts as `UNRELIABLE_DELTA` and out-of-bounds as `TIME_OUT_OF_BOUNDS`.
   5. Enforce safety policy: Never generate fake coordinates; never treat vehicle GPS coordinate as defect coordinate; attach explicit confidence radius ($r_{\text{conf}}$) and disclaimer.
 - **Consequences**: Modular ingestion engine ready for both offline test datasets and future live camera/GPS integrations. Baseline 56 frames extracted from 3 videos; test suite with 19 tests verified.
+
+## ADR-005: Within-Video ByteTrack & Geospatial Candidate Deduplication Architecture
+- **Status**: Approved & Executed (Phase 4)
+- **Context**: Video frame sequences contain multiple detections of the same pothole across time, and different video runs may capture the same physical defect. An architecture is required to link frame detections into observations and cluster candidate duplicates without misrepresenting vehicle GPS as exact defect locations.
+- **Decision**:
+  1. Define a strict `BaseDetector` interface with `YOLODetectionAdapter` (ready for custom YOLO26s weights) and `MockDetector` (for deterministic simulation).
+  2. Implement ByteTrack using pure Python and SciPy Hungarian assignment (`linear_sum_assignment`), avoiding C++ compiler requirements (`lap`) on Windows.
+  3. Reset tracker state per video and isolate track IDs globally as `{video_id}_track_{track_id}`.
+  4. Aggregate frame detections into persistent `TrackObservation` records containing detection histories, best frames, and representative vehicle GPS fixes.
+  5. Apply Haversine proximity clustering ($\le 20.0$m default) to generate non-destructive `CandidateDuplicateGroup` entities, while isolating unmatchable observations (`INSUFFICIENT_GPS`).
+  6. Enforce governance rule: Vehicle GPS coordinate $\ne$ pothole coordinate. All spatial matches are documented as provisional observation candidate clusters.
+- **Consequences**: Multi-object tracking and cross-pass deduplication operating cleanly on CPU. 36 unit/integration tests verified. Ready for downstream PostGIS database persistence (Phase 5).

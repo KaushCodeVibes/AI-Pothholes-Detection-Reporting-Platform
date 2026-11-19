@@ -35,7 +35,7 @@ flowchart TD
     H[Video Recording Start Timestamp] --> G
     
     D --> G
-    G -->|Temporal Alignment & Geodesic Interpolation| I[GPS Matching Result]
+    G -->|Temporal Alignment & Linear Lat/Lon Interpolation| I[GPS Matching Result]
     
     C --> J[(data/processed/frames/)]
     D --> K[Consolidated Frame Metadata]
@@ -84,8 +84,9 @@ Every extracted frame is assigned a definitive `gps_sync_status`:
 > 
 > Therefore:
 > 1. Raw GPS coordinates are never labeled as "pothole coordinates" — they are explicitly labeled as vehicle receiver positions.
-> 2. Every synchronized record includes a `confidence_radius_m` calculated as:
+> 2. Every synchronized record includes a provisional `confidence_radius_m` calculated as a heuristic estimate:
 >    $$r_{\text{conf}} = \text{base\_gps\_accuracy} + (\text{gap\_sec} \times 0.5) + \text{camera\_lookahead\_est}$$
+>    *(Note: This confidence radius is a provisional heuristic estimate until calibrated against physical RTK-GPS or ground surveyor measurements).*
 > 3. Downstream Phase 4 (spatial tracking & deduplication) uses this confidence radius to prevent premature clustering and avoid treating vehicle coordinates as pinpoint ground truth.
 
 ---

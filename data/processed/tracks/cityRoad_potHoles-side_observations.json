@@ -1,0 +1,282 @@
+[
+  {
+    "observation_id": "cityRoad_potHoles-side_obs_0002",
+    "video_id": "cityRoad_potHoles-side",
+    "track_id": 2,
+    "global_track_id": "cityRoad_potHoles-side_track_2",
+    "first_frame_number": 200,
+    "last_frame_number": 300,
+    "first_frame_id": "cityRoad_potHoles-side_f000200",
+    "last_frame_id": "cityRoad_potHoles-side_f000300",
+    "detection_count": 5,
+    "first_timestamp_sec": 8.0,
+    "last_timestamp_sec": 12.0,
+    "duration_sec": 4.0,
+    "avg_confidence": 0.82,
+    "max_confidence": 0.9,
+    "best_frame_id": "cityRoad_potHoles-side_f000200",
+    "best_bbox": [
+      400.0,
+      160.0,
+      480.0,
+      210.0
+    ],
+    "bbox_history": [
+      {
+        "frame_id": "cityRoad_potHoles-side_f000200",
+        "frame_number": 200,
+        "timestamp_sec": 8.0,
+        "bbox": [
+          400.0,
+          160.0,
+          480.0,
+          210.0
+        ],
+        "confidence": 0.9
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000225",
+        "frame_number": 225,
+        "timestamp_sec": 9.0,
+        "bbox": [
+          408.0,
+          178.0,
+          492.0,
+          232.0
+        ],
+        "confidence": 0.86
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000250",
+        "frame_number": 250,
+        "timestamp_sec": 10.0,
+        "bbox": [
+          416.0,
+          196.0,
+          504.0,
+          254.0
+        ],
+        "confidence": 0.82
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000275",
+        "frame_number": 275,
+        "timestamp_sec": 11.0,
+        "bbox": [
+          424.0,
+          214.0,
+          516.0,
+          276.0
+        ],
+        "confidence": 0.78
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000300",
+        "frame_number": 300,
+        "timestamp_sec": 12.0,
+        "bbox": [
+          432.0,
+          232.0,
+          528.0,
+          298.0
+        ],
+        "confidence": 0.74
+      }
+    ],
+    "gps_sync_statuses": [
+      "NO_GPS_DATA"
+    ],
+    "representative_latitude": null,
+    "representative_longitude": null,
+    "representative_altitude_m": null,
+    "provisional_confidence_radius_m": null,
+    "vehicle_gps_observations": [
+      {
+        "frame_id": "cityRoad_potHoles-side_f000200",
+        "timestamp_sec": 8.0,
+        "latitude": null,
+        "longitude": null,
+        "altitude_m": null,
+        "gps_sync_status": "NO_GPS_DATA",
+        "gps_confidence_radius_m": null
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000225",
+        "timestamp_sec": 9.0,
+        "latitude": null,
+        "longitude": null,
+        "altitude_m": null,
+        "gps_sync_status": "NO_GPS_DATA",
+        "gps_confidence_radius_m": null
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000250",
+        "timestamp_sec": 10.0,
+        "latitude": null,
+        "longitude": null,
+        "altitude_m": null,
+        "gps_sync_status": "NO_GPS_DATA",
+        "gps_confidence_radius_m": null
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000275",
+        "timestamp_sec": 11.0,
+        "latitude": null,
+        "longitude": null,
+        "altitude_m": null,
+        "gps_sync_status": "NO_GPS_DATA",
+        "gps_confidence_radius_m": null
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000300",
+        "timestamp_sec": 12.0,
+        "latitude": null,
+        "longitude": null,
+        "altitude_m": null,
+        "gps_sync_status": "NO_GPS_DATA",
+        "gps_confidence_radius_m": null
+      }
+    ],
+    "notes": "Vehicle GPS observation location. Note: Vehicle position != exact road defect position. Confidence radius is provisional."
+  },
+  {
+    "observation_id": "cityRoad_potHoles-side_obs_0001",
+    "video_id": "cityRoad_potHoles-side",
+    "track_id": 1,
+    "global_track_id": "cityRoad_potHoles-side_track_1",
+    "first_frame_number": 0,
+    "last_frame_number": 100,
+    "first_frame_id": "cityRoad_potHoles-side_f000000",
+    "last_frame_id": "cityRoad_potHoles-side_f000100",
+    "detection_count": 5,
+    "first_timestamp_sec": 0.0,
+    "last_timestamp_sec": 4.0,
+    "duration_sec": 4.0,
+    "avg_confidence": 0.75,
+    "max_confidence": 0.85,
+    "best_frame_id": "cityRoad_potHoles-side_f000000",
+    "best_bbox": [
+      200.0,
+      150.0,
+      280.0,
+      200.0
+    ],
+    "bbox_history": [
+      {
+        "frame_id": "cityRoad_potHoles-side_f000000",
+        "frame_number": 0,
+        "timestamp_sec": 0.0,
+        "bbox": [
+          200.0,
+          150.0,
+          280.0,
+          200.0
+        ],
+        "confidence": 0.85
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000025",
+        "frame_number": 25,
+        "timestamp_sec": 1.0,
+        "bbox": [
+          205.0,
+          170.0,
+          290.0,
+          225.0
+        ],
+        "confidence": 0.8
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000050",
+        "frame_number": 50,
+        "timestamp_sec": 2.0,
+        "bbox": [
+          210.0,
+          190.0,
+          300.0,
+          250.0
+        ],
+        "confidence": 0.75
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000075",
+        "frame_number": 75,
+        "timestamp_sec": 3.0,
+        "bbox": [
+          215.0,
+          210.0,
+          310.0,
+          275.0
+        ],
+        "confidence": 0.7
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000100",
+        "frame_number": 100,
+        "timestamp_sec": 4.0,
+        "bbox": [
+          220.0,
+          230.0,
+          320.0,
+          300.0
+        ],
+        "confidence": 0.65
+      }
+    ],
+    "gps_sync_statuses": [
+      "NO_GPS_DATA"
+    ],
+    "representative_latitude": null,
+    "representative_longitude": null,
+    "representative_altitude_m": null,
+    "provisional_confidence_radius_m": null,
+    "vehicle_gps_observations": [
+      {
+        "frame_id": "cityRoad_potHoles-side_f000000",
+        "timestamp_sec": 0.0,
+        "latitude": null,
+        "longitude": null,
+        "altitude_m": null,
+        "gps_sync_status": "NO_GPS_DATA",
+        "gps_confidence_radius_m": null
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000025",
+        "timestamp_sec": 1.0,
+        "latitude": null,
+        "longitude": null,
+        "altitude_m": null,
+        "gps_sync_status": "NO_GPS_DATA",
+        "gps_confidence_radius_m": null
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000050",
+        "timestamp_sec": 2.0,
+        "latitude": null,
+        "longitude": null,
+        "altitude_m": null,
+        "gps_sync_status": "NO_GPS_DATA",
+        "gps_confidence_radius_m": null
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000075",
+        "timestamp_sec": 3.0,
+        "latitude": null,
+        "longitude": null,
+        "altitude_m": null,
+        "gps_sync_status": "NO_GPS_DATA",
+        "gps_confidence_radius_m": null
+      },
+      {
+        "frame_id": "cityRoad_potHoles-side_f000100",
+        "timestamp_sec": 4.0,
+        "latitude": null,
+        "longitude": null,
+        "altitude_m": null,
+        "gps_sync_status": "NO_GPS_DATA",
+        "gps_confidence_radius_m": null
+      }
+    ],
+    "notes": "Vehicle GPS observation location. Note: Vehicle position != exact road defect position. Confidence radius is provisional."
+  }
+]
