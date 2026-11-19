@@ -9,11 +9,11 @@ Provides transactional CRUD operations for:
 - Object tracks & track observations
 - Candidate duplicate clusters
 """
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 from datetime import datetime, timezone
 import json
-from sqlalchemy import select, and_
-from sqlalchemy.orm import Session
+from sqlalchemy import select, and_, func, text
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from .models import (
     Video, Frame, FrameGPS, DetectionRecord, Track, Observation,
@@ -303,3 +303,221 @@ class PotholeRepository:
             member = CandidateDuplicateMember(group_id=group_db_id, observation_id=obs_db_id)
             self.session.add(member)
             self.session.flush()
+
+    # --- Query & Retrieval Operations (Phase 6 API) ---
+
+    def list_videos(self, limit: int = 50, offset: int = 0) -> Tuple[List[Video], int]:
+        total = self.session.scalar(select(func.count(Video.id))) or 0
+        stmt = select(Video).order_by(Video.created_at.desc()).offset(offset).limit(limit)
+        items = list(self.session.scalars(stmt).all())
+        return items, total
+
+    def delete_video(self, video_id_str: str) -> bool:
+        video = self.get_video_by_id(video_id_str)
+        if not video:
+            return False
+        self.session.delete(video)
+        self.session.flush()
+        return True
+
+    def get_video_counts(self, video_db_id: int) -> Dict[str, int]:
+        frame_count = self.session.scalar(select(func.count(Frame.id)).where(Frame.video_id == video_db_id)) or 0
+        track_count = self.session.scalar(select(func.count(Track.id)).where(Track.video_id == video_db_id)) or 0
+        obs_count = self.session.scalar(select(func.count(Observation.id)).where(Observation.video_id == video_db_id)) or 0
+        det_count = self.session.scalar(select(func.count(DetectionRecord.id)).where(DetectionRecord.video_id == video_db_id)) or 0
+        return {
+            "frame_count": frame_count,
+            "track_count": track_count,
+            "observation_count": obs_count,
+            "detection_count": det_count,
+        }
+
+    def list_frames_by_video(
+        self, video_id_str: str, limit: int = 100, offset: int = 0
+    ) -> Tuple[List[Frame], int]:
+        video = self.get_video_by_id(video_id_str)
+        if not video:
+            return [], 0
+        total = self.session.scalar(
+            select(func.count(Frame.id)).where(Frame.video_id == video.id)
+        ) or 0
+        stmt = (
+            select(Frame)
+            .options(joinedload(Frame.gps_observation))
+            .where(Frame.video_id == video.id)
+            .order_by(Frame.frame_number.asc())
+            .offset(offset)
+            .limit(limit)
+        )
+        items = list(self.session.scalars(stmt).unique().all())
+        return items, total
+
+    def get_frame_detail(self, frame_id_str: str) -> Optional[Frame]:
+        stmt = (
+            select(Frame)
+            .options(joinedload(Frame.gps_observation), selectinload(Frame.detections))
+            .where(Frame.frame_id == frame_id_str)
+        )
+        return self.session.scalars(stmt).unique().first()
+
+    def list_detections_by_video(
+        self, video_id_str: str, min_confidence: Optional[float] = None, limit: int = 100, offset: int = 0
+    ) -> Tuple[List[DetectionRecord], int]:
+        video = self.get_video_by_id(video_id_str)
+        if not video:
+            return [], 0
+        filters = [DetectionRecord.video_id == video.id]
+        if min_confidence is not None:
+            filters.append(DetectionRecord.confidence >= min_confidence)
+
+        total = self.session.scalar(
+            select(func.count(DetectionRecord.id)).where(and_(*filters))
+        ) or 0
+        stmt = (
+            select(DetectionRecord)
+            .where(and_(*filters))
+            .order_by(DetectionRecord.frame_number.asc(), DetectionRecord.id.asc())
+            .offset(offset)
+            .limit(limit)
+        )
+        items = list(self.session.scalars(stmt).all())
+        return items, total
+
+    def get_detection_by_id(self, detection_id: int) -> Optional[DetectionRecord]:
+        stmt = select(DetectionRecord).where(DetectionRecord.id == detection_id)
+        return self.session.scalars(stmt).first()
+
+    def list_tracks_by_video(
+        self, video_id_str: str, limit: int = 100, offset: int = 0
+    ) -> Tuple[List[Track], int]:
+        video = self.get_video_by_id(video_id_str)
+        if not video:
+            return [], 0
+        total = self.session.scalar(
+            select(func.count(Track.id)).where(Track.video_id == video.id)
+        ) or 0
+        stmt = (
+            select(Track)
+            .where(Track.video_id == video.id)
+            .order_by(Track.track_id.asc())
+            .offset(offset)
+            .limit(limit)
+        )
+        items = list(self.session.scalars(stmt).all())
+        return items, total
+
+    def get_track_by_identifier(self, track_identifier: str) -> Optional[Track]:
+        stmt = select(Track).where(Track.global_track_id == track_identifier)
+        track = self.session.scalars(stmt).first()
+        if track:
+            return track
+        if track_identifier.isdigit():
+            int_id = int(track_identifier)
+            stmt_pk = select(Track).where((Track.id == int_id) | (Track.track_id == int_id))
+            return self.session.scalars(stmt_pk).first()
+        return None
+
+    def list_observations(
+        self,
+        video_id_str: Optional[str] = None,
+        min_confidence: Optional[float] = None,
+        has_gps: Optional[bool] = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> Tuple[List[Observation], int]:
+        filters = []
+        if video_id_str:
+            video = self.get_video_by_id(video_id_str)
+            if not video:
+                return [], 0
+            filters.append(Observation.video_id == video.id)
+        if min_confidence is not None:
+            filters.append(Observation.max_confidence >= min_confidence)
+        if has_gps is True:
+            filters.append(Observation.vehicle_observation_latitude.isnot(None))
+        elif has_gps is False:
+            filters.append(Observation.vehicle_observation_latitude.is_(None))
+
+        where_clause = and_(*filters) if filters else True
+        total = self.session.scalar(
+            select(func.count(Observation.id)).where(where_clause)
+        ) or 0
+        stmt = (
+            select(Observation)
+            .options(joinedload(Observation.video))
+            .where(where_clause)
+            .order_by(Observation.id.asc())
+            .offset(offset)
+            .limit(limit)
+        )
+        items = list(self.session.scalars(stmt).unique().all())
+        return items, total
+
+    def get_observation_detail(self, observation_id: str) -> Optional[Observation]:
+        stmt = (
+            select(Observation)
+            .options(
+                joinedload(Observation.video),
+                joinedload(Observation.track),
+                selectinload(Observation.duplicate_memberships).joinedload(CandidateDuplicateMember.group),
+            )
+            .where(Observation.observation_id == observation_id)
+        )
+        return self.session.scalars(stmt).unique().first()
+
+    def list_duplicate_groups(
+        self, limit: int = 50, offset: int = 0
+    ) -> Tuple[List[CandidateDuplicateGroup], int]:
+        total = self.session.scalar(select(func.count(CandidateDuplicateGroup.id))) or 0
+        stmt = (
+            select(CandidateDuplicateGroup)
+            .options(
+                selectinload(CandidateDuplicateGroup.members)
+                .joinedload(CandidateDuplicateMember.observation)
+                .joinedload(Observation.video)
+            )
+            .order_by(CandidateDuplicateGroup.id.asc())
+            .offset(offset)
+            .limit(limit)
+        )
+        items = list(self.session.scalars(stmt).unique().all())
+        return items, total
+
+    def get_duplicate_group_detail(self, group_id: str) -> Optional[CandidateDuplicateGroup]:
+        stmt = (
+            select(CandidateDuplicateGroup)
+            .options(
+                selectinload(CandidateDuplicateGroup.members)
+                .joinedload(CandidateDuplicateMember.observation)
+                .joinedload(Observation.video)
+            )
+            .where(CandidateDuplicateGroup.group_id == group_id)
+        )
+        return self.session.scalars(stmt).unique().first()
+
+    def check_db_health(self) -> Dict[str, Any]:
+        try:
+            self.session.execute(text("SELECT 1"))
+            dialect = self.session.bind.dialect.name if self.session.bind else "unknown"
+            postgis_avail = False
+            if dialect == "postgresql":
+                try:
+                    res = self.session.execute(
+                        text("SELECT extname FROM pg_extension WHERE extname = 'postgis'")
+                    ).scalar()
+                    postgis_avail = bool(res)
+                except Exception:
+                    postgis_avail = False
+            return {
+                "connected": True,
+                "dialect": dialect,
+                "postgis_available": postgis_avail,
+            }
+        except Exception as e:
+            return {
+                "connected": False,
+                "dialect": "unreachable",
+                "postgis_available": False,
+                "error": str(e),
+            }
+

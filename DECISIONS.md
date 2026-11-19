@@ -67,3 +67,14 @@
   5. Provide a reproducible `docker-compose.yml` defining the `postgis/postgis:16-3.4` service with persistent volumes and healthchecks, alongside `.env.example` with zero hardcoded credentials.
   6. Implement an idempotent importer (`PotholeDataImporter`) and CLI (`scripts/import_processed_data.py`) supporting upserts, foreign key validation, and transactional rollbacks across repeated pipeline runs.
 - **Consequences**: Standardized relational and spatial schema in place. 45/45 project tests passing. 100% of Phase 3 & 4 processed artifacts imported idempotently with zero data loss or duplicate creation. Ready for Phase 6 (Core Backend API).
+
+## ADR-007: Core Backend API & Object Storage Architecture
+- **Status**: Approved & Executed (Phase 6)
+- **Context**: A unified, versioned HTTP API is required to connect video ingestion, frame extraction, multi-object tracking, defect observations, and spatial deduplication with the relational database and object storage. The system must support local zero-dependency development on laptops while seamlessly scaling to cloud object storage (MinIO/S3). Video uploads must be streaming-safe and robust against malicious files, memory exhaustion, or orphaned storage objects on database failure.
+- **Decision**:
+  1. Adopt FastAPI with asynchronous routers and Pydantic v2 schemas. Expose all core resources under `/api/v1/` and health probes at `/health/live` and `/health/ready`.
+  2. Implement a modular storage abstraction (`BaseObjectStorage`) with `LocalFilesystemStorage` (default, path traversal-safe, zero Docker dependencies) and `S3CompatibleStorage` (MinIO/AWS S3 compatible).
+  3. Enforce safe video upload lifecycle: chunked streaming file reads (preventing RAM exhaustion), magic byte container verification, max upload size limits, OpenCV decodability validation, and automatic storage cleanup on database write failure.
+  4. Enforce strict location governance: distinguish vehicle observation locations from exact road defect coordinates in API responses by naming fields `vehicle_observation_*` and including non-null safety disclaimers and provisional confidence radii.
+  5. Decouple video upload from model inference: HTTP video upload registers video metadata and object storage keys; it does not trigger blocking model inference or background video processing in the HTTP request thread.
+- **Consequences**: Standardized, production-grade REST API in place. 73/73 tests passing. Clean separation of concerns ready for Phase 7 (Background Worker & Escalation Engine).

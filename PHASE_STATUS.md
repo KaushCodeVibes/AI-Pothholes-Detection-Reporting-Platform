@@ -9,7 +9,7 @@
 - [x] **Phase 3: Video Frame Extraction & GPS Timestamp Synchronization** — PIPELINE COMPLETED ✅ (Field hardware GPS track pending)
 - [x] **Phase 4: Object Tracking & Spatial Deduplication** — PIPELINE COMPLETED ✅ (Phase 2 weights & hardware GPS tracks pending)
 - [x] **Phase 5: Database & PostGIS Setup** — COMPLETED ✅
-- [ ] **Phase 6: Core Backend API & Object Storage**
+- [x] **Phase 6: Core Backend API & Object Storage** — COMPLETED ✅
 - [ ] **Phase 7: Background Worker & Escalation Engine**
 - [ ] **Phase 8: Frontend Dashboard & GIS Visualization**
 - [ ] **Phase 9: End-to-End Integration, Testing & Governance Verification**
@@ -155,5 +155,34 @@
 
 ---
 
-### Next Phase: Phase 6 — Core Backend API & Object Storage
-- **Status**: READY FOR USER AUTHORIZATION (FastAPI endpoints, MinIO/S3 object storage, defect lifecycle management, OpenAPI specification).
+### Phase 6: Core Backend API & Object Storage — COMPLETED ✅
+- **Status**: COMPLETED and VERIFIED
+- **Documentation**: Saved in `docs/phase-6/backend_api_object_storage.md`
+- **Modules Created**:
+  - `src/storage/base.py`: Abstract `BaseObjectStorage` interface and `ObjectMetadata`.
+  - `src/storage/local.py`: `LocalFilesystemStorage` with path traversal defense, streaming chunked I/O, and zero Docker dependencies.
+  - `src/storage/s3.py`: `S3CompatibleStorage` supporting MinIO and AWS S3 via `boto3`.
+  - `src/storage/factory.py`: Configurable storage factory selecting backend via `STORAGE_BACKEND`.
+  - `src/api/config.py`: Environment-driven backend configuration with CORS, upload size limits, and storage paths.
+  - `src/api/exceptions.py`: Custom typed exceptions (`VideoNotFoundError`, `PayloadTooLargeError`, `PathTraversalError`, etc.) and structured JSON handlers.
+  - `src/api/dependencies.py`: FastAPI dependency injection for transactional sessions (`get_db`), repository (`get_repository`), storage (`get_storage_service`), and pagination (`pagination_params`).
+  - `src/api/schemas/`: Pydantic v2 schemas (`common`, `video`, `frame`, `detection`, `track`, `observation`, `duplicate`).
+  - `src/api/services/video_service.py`: Safe video upload workflow with chunked streaming, magic byte validation, OpenCV inspection, and DB/storage rollback on failure.
+  - `src/api/services/pipeline_service.py`: Entity query and mapping service enforcing location governance rules.
+  - `src/api/routers/`: Versioned routers (`health.py`, `videos.py`, `frames.py`, `detections.py`, `tracks.py`, `observations.py`, `duplicates.py`).
+  - `src/api/main.py`: FastAPI application factory, CORS middleware, OpenAPI metadata, and route registration.
+- **Verification & Testing**:
+  - 28 new Phase 6 unit and integration tests passing:
+    - `tests/test_object_storage.py` (10 tests: local, S3 mock, factory, path traversal).
+    - `tests/test_api_health.py` (3 tests: liveness, readiness, DB failure).
+    - `tests/test_api_videos.py` (7 tests: upload, invalid formats, payload size limits, path traversal, list, detail, deletion with storage cleanup).
+    - `tests/test_api_entities.py` (8 tests: frames with GPS, detections with confidence filters, tracks, observations with location governance, candidate duplicates).
+  - Total test suite: **73/73 tests passing in 3.29s** across all phases (`python -m unittest discover tests`).
+- **Location Governance Rule Enforced**:
+  - All observation and candidate group endpoints explicitly document that vehicle GPS fixes represent vehicle receiver positions rather than exact pothole coordinates.
+  - Non-null safety disclaimers and provisional confidence radii returned across all observation and candidate duplicate responses.
+
+---
+
+### Next Phase: Phase 7 — Background Worker & Escalation Engine
+- **Status**: READY FOR USER AUTHORIZATION (Asynchronous task queues, automated defect escalation, government notification channels, SLA tracking).
