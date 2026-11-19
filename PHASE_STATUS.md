@@ -11,7 +11,7 @@
 - [x] **Phase 5: Database & PostGIS Setup** — COMPLETED ✅
 - [x] **Phase 6: Core Backend API & Object Storage** — COMPLETED ✅
 - [x] **Phase 7: Background Worker & Escalation Engine** — COMPLETED ✅
-- [ ] **Phase 8: Frontend Dashboard & GIS Visualization**
+- [x] **Phase 8: Frontend Dashboard & GIS Visualization** — COMPLETED ✅
 - [ ] **Phase 9: End-to-End Integration, Testing & Governance Verification**
 
 ---
@@ -214,5 +214,29 @@
 
 ---
 
-### Next Phase: Phase 8 — Frontend Dashboard & GIS Visualization
-- **Status**: READY FOR USER AUTHORIZATION (Interactive GIS map, video upload and processing progress UI, complaint review portal, escalation tracker).
+### Phase 8: Frontend Dashboard & GIS Visualization — COMPLETED ✅
+- **Status**: COMPLETED and VERIFIED
+- **Documentation**: Saved in `docs/phase-8/frontend_dashboard_gis.md`
+- **Architectural Decision**: `ADR-009` in `DECISIONS.md`
+- **Application Scaffold**: `frontend/` (React 19 + TypeScript + Vite + Tailwind CSS v4 + React-Leaflet + Recharts + Lucide Icons)
+- **Sections Implemented**:
+  1. `OverviewPage`: Executive KPI cards, Recharts job pipeline & grievance breakdown charts, recent jobs and complaint activity feeds.
+  2. `MapPage`: Full interactive Leaflet GIS view with custom SVG DivIcon markers, confidence radius uncertainty circles (±15m default), confidence threshold filters, and flyout drawer with one-click grievance drafting.
+  3. `VideosPage`: Dashcam video table, streaming drag-and-drop uploader with progress tracking, deletion modals, and pipeline processing triggers with custom/mock model toggles.
+  4. `JobsPage`: Background asynchronous extraction and detection jobs table, live 5s polling toggle, stage progress bar, and explicit `WAITING_FOR_MODEL` status callouts.
+  5. `ObservationsPage`: Search and filter observations by video, confidence slider, and GPS status; inspection modal; direct complaint drafting.
+  6. `ComplaintsPage`: Pune Municipal Corporation (PMC) citizen grievance dossier table, status/ward filters, human review approval modal (DEC-12), rejection modal with mandatory justification, official submit modal (with 24h SLA explanation), and chronological audit history timeline.
+  7. `EscalationsPage`: 3-tier PMC statutory escalation hierarchy stepper (Junior Engineer $\to$ Assistant Municipal Commissioner $\to$ Additional Municipal Commissioner), manual 24h SLA check trigger, overdue complaint scanner, and dispatch telemetry.
+  8. `SettingsPage`: Live FastAPI backend health probe, API latency measurement, YOLO model weights lifecycle diagnostics, PostGIS readiness, and location governance rules summary.
+- **Strict Governance Rules Enforced**:
+  - **Strict Location Governance (DEC-09)**: All map coordinates and telemetry are explicitly labeled **"Vehicle GPS Observation Location"**, acknowledging camera mounting offset and consumer GNSS drift. Non-null safety disclaimers and provisional confidence radii are rendered everywhere. Frames without GPS are handled gracefully without fabricating positions.
+  - **Human Review Gate (DEC-12)**: Autonomous filing of municipal grievances is strictly prevented. Complaints enter as `DRAFT` and require human verification before submission.
+  - **Controlled Model Weights Handling**: Jobs without custom YOLO26s weights display `WAITING_FOR_MODEL`, explaining that Phase 2 training is underway on the college workstation while offering deterministic Mock/Heuristic execution for pipeline verification.
+- **Verification**:
+  - `npm run build --prefix frontend`: Production build succeeded with 0 TypeScript/compiler errors (dist/ assets generated).
+  - `python -m unittest discover tests`: All 85 backend tests continue to pass in 4.83s.
+
+---
+
+### Next Phase: Phase 9 — End-to-End Integration, Testing & Governance Verification
+- **Status**: READY FOR USER AUTHORIZATION (Integration testing across backend, background worker, object storage, database, and frontend dashboard with full governance verification).
