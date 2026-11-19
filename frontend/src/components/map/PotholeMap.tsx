@@ -210,3 +210,4 @@ export const PotholeMap: React.FC<PotholeMapProps> = ({ observations, onCreateCo
     </div>
   );
 };
+

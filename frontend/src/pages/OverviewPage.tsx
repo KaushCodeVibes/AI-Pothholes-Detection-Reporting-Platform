@@ -57,81 +57,68 @@ export const OverviewPage: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div>
       <Header
-        title="Operational Overview"
-        subtitle="Pune Municipal Corporation Road Defect Audit Platform"
+        title="Operations Overview"
+        subtitle="Intelligent Road Surface Monitoring & Municipal Grievance Escalation"
         onRefresh={handleRefresh}
         isRefreshing={isRefreshing}
       />
 
-      <div className="p-6 space-y-6 flex-1">
-        {/* Strict Location Governance Disclaimer Banner */}
+      <div className="p-6 space-y-6">
+        {/* Mandatory Location Governance Disclaimer */}
         <LocationDisclaimerBanner />
 
         {error && (
-          <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-rose-600" />
-              <span>{error}</span>
-            </div>
-            <button
-              onClick={handleRefresh}
-              className="text-xs font-semibold underline hover:text-rose-950"
-            >
+          <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-center justify-between">
+            <span>{error}</span>
+            <button onClick={handleRefresh} className="underline font-semibold ml-2">
               Retry
             </button>
           </div>
         )}
 
-        {/* Executive KPI Grid */}
+        {/* Top KPI Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <KpiCard
-            title="Survey Videos"
-            value={metrics ? metrics.totalVideos : (isLoading ? '...' : 0)}
-            subtitle={`${metrics?.processedVideos || 0} completed processing`}
+            title="Total Uploaded Videos"
+            value={isLoading && !metrics ? '...' : (metrics?.totalVideos ?? 0)}
+            subtitle={`${metrics?.processedVideos ?? 0} processed through pipeline`}
             icon={<Video className="w-5 h-5 text-blue-600" />}
-            trend="neutral"
           />
-
           <KpiCard
-            title="Pothole Observations"
-            value={metrics ? metrics.totalObservations : (isLoading ? '...' : 0)}
-            subtitle={`${metrics?.gpsMatchableObservations || 0} with synchronized GPS`}
-            icon={<Layers className="w-5 h-5 text-purple-600" />}
-            trend="neutral"
+            title="Track Observations"
+            value={isLoading && !metrics ? '...' : (metrics?.totalObservations ?? 0)}
+            subtitle="Synthesized vehicle defect tracks"
+            icon={<Layers className="w-5 h-5 text-indigo-600" />}
           />
-
           <KpiCard
-            title="Vehicle GPS Observations"
-            value={metrics ? metrics.gpsMatchableObservations : (isLoading ? '...' : 0)}
-            subtitle={`${metrics?.insufficientGpsObservations || 0} missing GPS telemetry`}
+            title="GPS-Matchable Observations"
+            value={isLoading && !metrics ? '...' : (metrics?.gpsMatchableObservations ?? 0)}
+            subtitle={`${metrics?.insufficientGpsObservations ?? 0} insufficient GPS`}
             icon={<MapPin className="w-5 h-5 text-emerald-600" />}
-            trend="neutral"
           />
-
           <KpiCard
             title="Active Escalations"
-            value={metrics ? metrics.activeEscalations : (isLoading ? '...' : 0)}
-            subtitle={`${metrics?.pendingComplaints || 0} grievances awaiting review`}
-            icon={<AlertTriangle className="w-5 h-5 text-amber-600" />}
-            trend={metrics && metrics.activeEscalations > 0 ? 'down' : 'up'}
+            value={isLoading && !metrics ? '...' : (metrics?.activeEscalations ?? 0)}
+            subtitle={`${metrics?.pendingComplaints ?? 0} complaints pending review`}
+            icon={<AlertTriangle className="w-5 h-5 text-rose-600" />}
           />
         </div>
 
-        {/* Charts Section */}
+        {/* Charts Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Job Status Distribution */}
           <Card
-            title="Background Job Pipeline Distribution"
-            subtitle="Current status of asynchronous extraction and inference jobs"
+            title="Background Processing Status"
+            subtitle="Distribution of video pipeline execution states"
           >
             {metrics?.jobStatusDistribution && metrics.jobStatusDistribution.length > 0 ? (
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={metrics.jobStatusDistribution}>
-                    <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} tickLine={false} />
-                    <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} allowDecimals={false} />
+                    <XAxis dataKey="name" fontSize={11} stroke="#64748b" />
+                    <YAxis allowDecimals={false} fontSize={11} stroke="#64748b" />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#ffffff',
@@ -146,16 +133,16 @@ export const OverviewPage: React.FC = () => {
               </div>
             ) : (
               <EmptyState
-                title="No background jobs recorded"
-                description="Upload and process videos from the Video Management section to view analytics."
+                title="No processing jobs recorded"
+                description="Upload a dashcam video and start background processing to view job activity."
               />
             )}
           </Card>
 
-          {/* Grievance Status Distribution */}
+          {/* Complaint Status Distribution */}
           <Card
-            title="Municipal Grievance Status Breakdown"
-            subtitle="Distribution of citizen complaints across statutory resolution stages"
+            title="Complaint Status Breakdown"
+            subtitle="Municipal grievances by workflow lifecycle stage"
           >
             {metrics?.complaintStatusDistribution && metrics.complaintStatusDistribution.length > 0 ? (
               <div className="h-64 w-full">

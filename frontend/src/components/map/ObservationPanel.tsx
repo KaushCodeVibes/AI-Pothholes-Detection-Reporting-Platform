@@ -131,3 +131,4 @@ export const ObservationPanel: React.FC<ObservationPanelProps> = ({
     </div>
   );
 };
+
