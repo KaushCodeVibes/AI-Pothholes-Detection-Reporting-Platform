@@ -13,6 +13,15 @@ from .s3 import S3CompatibleStorage
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
+_override_storage: Optional[BaseObjectStorage] = None
+
+
+def set_override_storage(storage: Optional[BaseObjectStorage]) -> None:
+    """Set global storage override for tests or custom environments."""
+    global _override_storage
+    _override_storage = storage
+
+
 def get_storage(
     backend: Optional[str] = None,
     local_root: Optional[Path] = None,
@@ -26,6 +35,9 @@ def get_storage(
     Construct and return configured object storage adapter based on environment
     or explicit parameters.
     """
+    global _override_storage
+    if _override_storage is not None and backend is None and local_root is None:
+        return _override_storage
     selected_backend = (backend or os.environ.get("STORAGE_BACKEND", "local")).lower()
 
     if selected_backend == "s3":

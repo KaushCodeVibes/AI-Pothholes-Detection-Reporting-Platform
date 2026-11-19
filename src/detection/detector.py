@@ -143,12 +143,21 @@ class MockDetector(BaseDetector):
     Deterministic Mock Detector for unit testing, offline verification, and pipeline validation.
     """
 
-    def __init__(self, predefined_detections: Optional[Dict[str, List[Detection]]] = None):
+    def __init__(
+        self,
+        predefined_detections: Optional[Dict[str, List[Detection]]] = None,
+        detection_rate: float = 0.0,
+        potholes_per_detection: int = 1,
+    ):
         """
         Args:
             predefined_detections: Dict mapping frame_id -> List of Detection objects.
+            detection_rate: Rate (0.0 to 1.0) of generating synthetic detections if not predefined.
+            potholes_per_detection: Number of potholes per detected frame.
         """
         self.detections_by_frame: Dict[str, List[Detection]] = predefined_detections or {}
+        self.detection_rate = detection_rate
+        self.potholes_per_detection = potholes_per_detection
 
     def set_frame_detections(self, frame_id: str, detections: List[Detection]):
         self.detections_by_frame[frame_id] = detections
@@ -161,4 +170,27 @@ class MockDetector(BaseDetector):
         frame_number: int,
         timestamp_sec: float,
     ) -> List[Detection]:
-        return self.detections_by_frame.get(frame_id, [])
+        if frame_id in self.detections_by_frame:
+            return self.detections_by_frame[frame_id]
+
+        if self.detection_rate > 0.0:
+            step = max(1, int(round(1.0 / self.detection_rate)))
+            if frame_number % step == 0:
+                dets = []
+                for p in range(self.potholes_per_detection):
+                    offset = float(p * 30)
+                    dets.append(
+                        Detection(
+                            frame_id=frame_id,
+                            video_id=video_id,
+                            frame_number=frame_number,
+                            timestamp_sec=timestamp_sec,
+                            bbox=(50.0 + offset, 50.0 + offset, 150.0 + offset, 150.0 + offset),
+                            confidence=0.85,
+                            class_id=0,
+                            class_name="pothole",
+                        )
+                    )
+                return dets
+
+        return []

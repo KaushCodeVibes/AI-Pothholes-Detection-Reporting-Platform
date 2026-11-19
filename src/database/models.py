@@ -17,6 +17,7 @@ Vehicle GPS coordinates represent vehicle positions, NOT exact pothole defect co
 All spatial columns and fields are strictly named with `vehicle_` or `candidate_` prefixes.
 """
 from datetime import datetime
+from enum import Enum
 from typing import List, Optional
 from sqlalchemy import (
     Integer, BigInteger, Float, String, Text, Boolean, DateTime,
@@ -63,6 +64,9 @@ class Video(Base):
     tracks: Mapped[List["Track"]] = relationship("Track", back_populates="video", cascade="all, delete-orphan")
     observations: Mapped[List["Observation"]] = relationship(
         "Observation", back_populates="video", cascade="all, delete-orphan"
+    )
+    jobs: Mapped[List["VideoProcessingJob"]] = relationship(
+        "VideoProcessingJob", back_populates="video", cascade="all, delete-orphan"
     )
 
     def __repr__(self) -> str:
@@ -258,6 +262,9 @@ class Observation(Base):
     duplicate_memberships: Mapped[List["CandidateDuplicateMember"]] = relationship(
         "CandidateDuplicateMember", back_populates="observation", cascade="all, delete-orphan"
     )
+    complaints: Mapped[List["Complaint"]] = relationship(
+        "Complaint", back_populates="observation", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return f"<Observation id={self.id} obs_id='{self.observation_id}' conf={self.max_confidence:.2f}>"
@@ -318,3 +325,233 @@ class CandidateDuplicateMember(Base):
 
     def __repr__(self) -> str:
         return f"<CandidateDuplicateMember group_id={self.group_id} obs_id={self.observation_id}>"
+
+
+# ==============================================================================
+# PHASE 7: BACKGROUND JOBS, COMPLAINTS & ESCALATION MODELS
+# ==============================================================================
+
+class JobStatus(str, Enum):
+    QUEUED = "QUEUED"
+    PROCESSING = "PROCESSING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    RETRY_PENDING = "RETRY_PENDING"
+    WAITING_FOR_MODEL = "WAITING_FOR_MODEL"
+
+
+class ProcessingStage(str, Enum):
+    PENDING = "PENDING"
+    METADATA_INSPECTION = "METADATA_INSPECTION"
+    FRAME_EXTRACTION = "FRAME_EXTRACTION"
+    GPS_SYNCHRONIZATION = "GPS_SYNCHRONIZATION"
+    YOLO_INFERENCE = "YOLO_INFERENCE"
+    BYTE_TRACKING = "BYTE_TRACKING"
+    OBSERVATION_GENERATION = "OBSERVATION_GENERATION"
+    SPATIAL_DEDUPLICATION = "SPATIAL_DEDUPLICATION"
+    PERSISTENCE = "PERSISTENCE"
+    DONE = "DONE"
+    ERROR = "ERROR"
+
+
+class VideoProcessingJob(Base):
+    """
+    Tracks state and progress of background video processing pipelines.
+    """
+    __tablename__ = "video_processing_jobs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    job_id: Mapped[str] = mapped_column(String(128), unique=True, index=True, nullable=False)
+    video_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("videos.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    job_status: Mapped[str] = mapped_column(String(32), default=JobStatus.QUEUED.value, index=True, nullable=False)
+    processing_stage: Mapped[str] = mapped_column(
+        String(64), default=ProcessingStage.PENDING.value, index=True, nullable=False
+    )
+    progress_percentage: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    max_attempts: Mapped[int] = mapped_column(Integer, default=3, nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(256), unique=True, index=True, nullable=False)
+    
+    last_error_code: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    safe_error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    duration_sec: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    parameters_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    video: Mapped["Video"] = relationship("Video", back_populates="jobs")
+
+    def __repr__(self) -> str:
+        return f"<VideoProcessingJob id={self.id} job_id='{self.job_id}' status='{self.job_status}' stage='{self.processing_stage}'>"
+
+
+class ComplaintStatus(str, Enum):
+    DRAFT = "DRAFT"
+    PENDING_REVIEW = "PENDING_REVIEW"
+    APPROVED = "APPROVED"
+    READY_FOR_SUBMISSION = "READY_FOR_SUBMISSION"
+    SUBMITTED = "SUBMITTED"
+    ACKNOWLEDGED = "ACKNOWLEDGED"
+    ESCALATION_PENDING = "ESCALATION_PENDING"
+    ESCALATED = "ESCALATED"
+    RESOLVED = "RESOLVED"
+    REJECTED = "REJECTED"
+    FAILED = "FAILED"
+
+
+class ComplaintSeverity(str, Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    CRITICAL = "CRITICAL"
+
+
+class Complaint(Base):
+    """
+    Formal government grievance/complaint record derived from a verified defect observation.
+    
+    GOVERNANCE POLICY:
+    Human verification and approval is MANDATORY before official submission.
+    Coordinates represent vehicle observation fixes, not verified defect positions.
+    """
+    __tablename__ = "complaints"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    complaint_id: Mapped[str] = mapped_column(String(128), unique=True, index=True, nullable=False)
+    observation_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("observations.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    status: Mapped[str] = mapped_column(String(32), default=ComplaintStatus.DRAFT.value, index=True, nullable=False)
+    severity: Mapped[str] = mapped_column(String(32), default=ComplaintSeverity.MEDIUM.value, nullable=False)
+    title: Mapped[str] = mapped_column(String(256), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_urls_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+
+    # Location governance
+    vehicle_observation_latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    vehicle_observation_longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    provisional_confidence_radius_m: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    safety_disclaimer: Mapped[str] = mapped_column(Text, default=DEFAULT_SAFETY_DISCLAIMER, nullable=False)
+
+    # Governance: Verified Officer & Jurisdiction Assignment (never fake/unverified)
+    jurisdiction: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    assigned_officer_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    assigned_officer_name: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    assigned_officer_email: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
+
+    # Approval audit
+    approval_status: Mapped[str] = mapped_column(String(32), default="PENDING", nullable=False)
+    approved_by: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Lifecycle milestones (all UTC)
+    submitted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    acknowledged_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    acknowledged_by: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    acknowledgement_source: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    resolution_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # 24-hour escalation tracking
+    escalation_deadline_utc: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), index=True, nullable=True)
+    current_escalation_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    requires_manual_escalation: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    observation: Mapped["Observation"] = relationship("Observation", back_populates="complaints")
+    audit_logs: Mapped[List["ComplaintAuditLog"]] = relationship(
+        "ComplaintAuditLog", back_populates="complaint", cascade="all, delete-orphan"
+    )
+    notifications: Mapped[List["NotificationLog"]] = relationship(
+        "NotificationLog", back_populates="complaint", cascade="all, delete-orphan"
+    )
+    escalation_events: Mapped[List["EscalationEvent"]] = relationship(
+        "EscalationEvent", back_populates="complaint", cascade="all, delete-orphan"
+    )
+
+    def __repr__(self) -> str:
+        return f"<Complaint id={self.id} complaint_id='{self.complaint_id}' status='{self.status}'>"
+
+
+class ComplaintAuditLog(Base):
+    """
+    Immutable audit log recording every state transition and administrative action.
+    """
+    __tablename__ = "complaint_audit_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    complaint_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("complaints.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    action: Mapped[str] = mapped_column(String(64), nullable=False)
+    from_status: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    to_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    actor: Mapped[str] = mapped_column(String(128), default="SYSTEM", nullable=False)
+    details: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    complaint: Mapped["Complaint"] = relationship("Complaint", back_populates="audit_logs")
+
+    def __repr__(self) -> str:
+        return f"<ComplaintAuditLog id={self.id} complaint_id={self.complaint_id} action='{self.action}'>"
+
+
+class NotificationLog(Base):
+    """
+    Record of notification dispatches with idempotency and delivery tracking.
+    """
+    __tablename__ = "notification_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    notification_id: Mapped[str] = mapped_column(String(128), unique=True, index=True, nullable=False)
+    complaint_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("complaints.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    notification_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    recipient_email: Mapped[str] = mapped_column(String(256), nullable=False)
+    recipient_name: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    subject: Mapped[str] = mapped_column(String(256), nullable=False)
+    provider: Mapped[str] = mapped_column(String(32), default="mock", nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="PENDING", nullable=False)
+    error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    idempotency_key: Mapped[str] = mapped_column(String(256), unique=True, index=True, nullable=False)
+    sent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    complaint: Mapped["Complaint"] = relationship("Complaint", back_populates="notifications")
+
+    def __repr__(self) -> str:
+        return f"<NotificationLog id={self.id} type='{self.notification_type}' status='{self.status}'>"
+
+
+class EscalationEvent(Base):
+    """
+    Record of 24-hour escalation trigger events.
+    """
+    __tablename__ = "escalation_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    event_id: Mapped[str] = mapped_column(String(128), unique=True, index=True, nullable=False)
+    complaint_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("complaints.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    escalation_level: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    deadline_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    triggered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    previous_officer_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    escalated_to_officer_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    escalation_status: Mapped[str] = mapped_column(String(64), default="DISPATCHED", nullable=False)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+    complaint: Mapped["Complaint"] = relationship("Complaint", back_populates="escalation_events")
+
+    def __repr__(self) -> str:
+        return f"<EscalationEvent id={self.id} level={self.escalation_level} status='{self.escalation_status}'>"
+

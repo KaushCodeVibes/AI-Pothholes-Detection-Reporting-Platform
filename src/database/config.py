@@ -70,8 +70,20 @@ def create_db_engine(url: Optional[str] = None, echo: bool = False) -> Engine:
     return engine
 
 
+_override_session_factory: Optional[sessionmaker[Session]] = None
+
+
+def set_override_session_factory(factory: Optional[sessionmaker[Session]]) -> None:
+    """Set global session factory override for test suites or embedded execution."""
+    global _override_session_factory
+    _override_session_factory = factory
+
+
 def get_session_factory(engine: Optional[Engine] = None) -> sessionmaker[Session]:
     """Return a thread-safe Session factory bound to engine."""
+    global _override_session_factory
+    if _override_session_factory is not None and engine is None:
+        return _override_session_factory
     eng = engine or create_db_engine()
     return sessionmaker(bind=eng, autoflush=False, autocommit=False, expire_on_commit=False)
 

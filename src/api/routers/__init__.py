@@ -9,6 +9,9 @@ from .detections import router as detections_router
 from .tracks import router as tracks_router
 from .observations import router as observations_router
 from .duplicates import router as duplicates_router
+from .jobs import router as jobs_router
+from .complaints import router as complaints_router
+from .escalations import router as escalations_router
 
 __all__ = [
     "health_router",
@@ -18,4 +21,7 @@ __all__ = [
     "tracks_router",
     "observations_router",
     "duplicates_router",
+    "jobs_router",
+    "complaints_router",
+    "escalations_router",
 ]

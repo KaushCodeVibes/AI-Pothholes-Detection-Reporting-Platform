@@ -1,6 +1,6 @@
 """
 Pydantic Schemas Package Interface
-AI Pothole Detection & Government Escalation Platform — Phase 6
+AI Pothole Detection & Government Escalation Platform — Phase 7
 """
 from .common import (
     ErrorResponse,
@@ -24,6 +24,17 @@ from .duplicate import (
     CandidateDuplicateGroupSummary,
     CandidateDuplicateGroupDetail,
 )
+from .job import JobProcessRequest, JobResponse
+from .complaint import (
+    ComplaintCreateRequest,
+    ComplaintApproveRequest,
+    ComplaintRejectRequest,
+    ComplaintAcknowledgeRequest,
+    ComplaintSummary,
+    ComplaintDetail,
+    ComplaintAuditLogResponse,
+)
+from .escalation import EscalationEventResponse, EscalationCheckResult
 
 __all__ = [
     "ErrorResponse",
@@ -47,4 +58,15 @@ __all__ = [
     "CandidateMemberSummary",
     "CandidateDuplicateGroupSummary",
     "CandidateDuplicateGroupDetail",
+    "JobProcessRequest",
+    "JobResponse",
+    "ComplaintCreateRequest",
+    "ComplaintApproveRequest",
+    "ComplaintRejectRequest",
+    "ComplaintAcknowledgeRequest",
+    "ComplaintSummary",
+    "ComplaintDetail",
+    "ComplaintAuditLogResponse",
+    "EscalationEventResponse",
+    "EscalationCheckResult",
 ]

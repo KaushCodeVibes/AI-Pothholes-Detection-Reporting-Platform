@@ -98,7 +98,7 @@ class VideoFrameExtractor:
     """
 
     @staticmethod
-    def inspect_video(video_path: Path) -> VideoMetadata:
+    def inspect_video(video_path: Path, video_id: Optional[str] = None) -> VideoMetadata:
         """
         Extract video technical metadata using OpenCV VideoCapture.
         """
@@ -120,10 +120,10 @@ class VideoFrameExtractor:
             fourcc_int = int(cap.get(cv2.CAP_PROP_FOURCC))
             fourcc_str = "".join([chr((fourcc_int >> 8 * i) & 0xFF) for i in range(4)]).strip()
 
-            video_id = video_path.stem
+            vid_id = video_id or video_path.stem
 
             return VideoMetadata(
-                video_id=video_id,
+                video_id=vid_id,
                 file_name=video_path.name,
                 file_path=str(video_path),
                 file_size_bytes=video_path.stat().st_size,
@@ -142,13 +142,14 @@ class VideoFrameExtractor:
         video_path: Path,
         output_dir: Path,
         config: Optional[ExtractionConfig] = None,
+        video_id: Optional[str] = None,
     ) -> Tuple[VideoMetadata, List[ExtractedFrame]]:
         """
         Extract sampled frames from video_path into output_dir.
         """
         cfg = config or ExtractionConfig()
         video_path = Path(video_path).resolve()
-        metadata = self.inspect_video(video_path)
+        metadata = self.inspect_video(video_path, video_id=video_id)
 
         target_dir = Path(output_dir) / metadata.video_id
         target_dir.mkdir(parents=True, exist_ok=True)

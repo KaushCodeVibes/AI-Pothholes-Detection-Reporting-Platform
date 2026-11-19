@@ -10,7 +10,7 @@
 - [x] **Phase 4: Object Tracking & Spatial Deduplication** — PIPELINE COMPLETED ✅ (Phase 2 weights & hardware GPS tracks pending)
 - [x] **Phase 5: Database & PostGIS Setup** — COMPLETED ✅
 - [x] **Phase 6: Core Backend API & Object Storage** — COMPLETED ✅
-- [ ] **Phase 7: Background Worker & Escalation Engine**
+- [x] **Phase 7: Background Worker & Escalation Engine** — COMPLETED ✅
 - [ ] **Phase 8: Frontend Dashboard & GIS Visualization**
 - [ ] **Phase 9: End-to-End Integration, Testing & Governance Verification**
 
@@ -184,5 +184,35 @@
 
 ---
 
-### Next Phase: Phase 7 — Background Worker & Escalation Engine
-- **Status**: READY FOR USER AUTHORIZATION (Asynchronous task queues, automated defect escalation, government notification channels, SLA tracking).
+### Phase 7: Background Worker & Escalation Engine — COMPLETED ✅
+- **Status**: COMPLETED and VERIFIED
+- **Documentation**: Saved in `docs/phase-7/background_worker_escalation_engine.md`
+- **Architectural Decision**: `ADR-008` in `DECISIONS.md`
+- **Modules Created / Enhanced**:
+  - `src/workers/config.py`: Worker configuration supporting eager/mock execution mode.
+  - `src/workers/celery_app.py`: Celery application instance and task routing.
+  - `src/workers/pipeline_runner.py`: Orchestrator for 6-stage video processing pipeline with controlled `WAITING_FOR_MODEL` handling.
+  - `src/workers/escalation_worker.py`: 24-hour escalation engine with administrative hierarchy resolution and manual intervention flags.
+  - `src/workers/tasks.py`: Celery async tasks (`task_process_video`, `task_check_escalations`).
+  - `src/notifications/`: Notification subsystem with `MockNotificationProvider`, `SMTPNotificationProvider`, email templates, and idempotent `NotificationService`.
+  - `src/api/schemas/`: Pydantic schemas for jobs (`job.py`), complaints (`complaint.py`), and escalations (`escalation.py`).
+  - `src/api/routers/`: FastAPI routers for background jobs (`jobs.py`), complaints (`complaints.py`), and escalations (`escalations.py`).
+  - `src/database/models.py`: Added `VideoProcessingJob`, `Complaint`, `ComplaintAuditLog`, `NotificationLog`, `EscalationEvent`.
+  - `src/database/repository.py`: CRUD methods for job execution, complaint lifecycle transitions, notification tracking, and escalation events.
+  - `alembic/versions/002_phase7_worker_and_escalation.py`: Alembic migration DDL for 5 new tables.
+- **Verification & Testing**:
+  - 12 new Phase 7 tests passing:
+    - `tests/test_background_jobs.py` (4 tests: WAITING_FOR_MODEL, mock end-to-end pipeline, duplicate concurrent job prevention, listing/detail endpoints).
+    - `tests/test_complaints_and_escalations.py` (8 tests: draft creation, location governance, human approval, rejection with reason, unapproved draft submission block, 24h SLA deadline calculation, notification logging, explicit acknowledgement stopping escalation, verified senior officer escalation, unverified hierarchy manual flag).
+  - Total test suite: **85/85 tests passing in 4.86s** across all phases (`python -m unittest discover tests`).
+- **Strict Governance Rules Enforced**:
+  - Mandatory human review & approval required before any complaint is officially dispatched.
+  - 24-hour escalation SLA clock starts strictly at confirmed `SUBMITTED` timestamp.
+  - Zero fake identities: Unverified administrative jurisdictions flag `requires_manual_escalation=True` rather than fabricating officers.
+  - Zero fake detections: If Phase 2 weights are missing and `use_mock=False`, jobs halt at `WAITING_FOR_MODEL`.
+  - Location governance: Vehicle GPS coordinates are distinguished from exact defect coordinates with non-null disclaimers and provisional confidence radii.
+
+---
+
+### Next Phase: Phase 8 — Frontend Dashboard & GIS Visualization
+- **Status**: READY FOR USER AUTHORIZATION (Interactive GIS map, video upload and processing progress UI, complaint review portal, escalation tracker).

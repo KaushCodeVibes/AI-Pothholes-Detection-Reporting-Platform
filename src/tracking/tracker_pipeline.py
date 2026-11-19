@@ -164,6 +164,9 @@ class VideoTrackerPipeline:
             "total_detections": len(all_detections),
             "total_tracked_detections": len(all_tracked_detections),
             "total_observations": len(observations),
+            "detections": all_detections,
+            "tracked_detections": all_tracked_detections,
+            "observations": observations,
             "artifacts": {
                 "detections_json": str(det_json),
                 "detections_csv": str(det_csv),

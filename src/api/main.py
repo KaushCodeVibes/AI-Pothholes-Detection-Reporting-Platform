@@ -24,6 +24,9 @@ from src.api.routers import (
     tracks_router,
     observations_router,
     duplicates_router,
+    jobs_router,
+    complaints_router,
+    escalations_router,
 )
 
 # Configure logging
@@ -79,6 +82,9 @@ def create_app() -> FastAPI:
     app.include_router(tracks_router, prefix=api_v1_prefix)
     app.include_router(observations_router, prefix=api_v1_prefix)
     app.include_router(duplicates_router, prefix=api_v1_prefix)
+    app.include_router(jobs_router, prefix=api_v1_prefix)
+    app.include_router(complaints_router, prefix=api_v1_prefix)
+    app.include_router(escalations_router, prefix=api_v1_prefix)
 
     logger.info("FastAPI application initialized successfully.")
     return app
