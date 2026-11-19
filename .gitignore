@@ -102,3 +102,11 @@ Dataset/Videos/*.mp4
 !dataset_yolo/labels/val/*.txt
 !dataset_yolo/labels/test/*.txt
 !dataset_yolo/data.yaml
+
+# --- Phase 3 Extracted Video Frames ---
+# Exclude extracted frame images to keep repository lean
+data/processed/frames/*
+!data/processed/frames/.gitkeep
+# Ensure metadata, summaries, and GPS files are tracked
+!data/processed/metadata/
+!data/processed/gps/

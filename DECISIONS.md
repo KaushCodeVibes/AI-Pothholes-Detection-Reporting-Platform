@@ -32,3 +32,14 @@
      - Test: 67 images (161 objects)
   3. Generate Ultralytics-compatible directory structure `dataset_yolo/` with `data.yaml`.
 - **Consequences**: Deterministic, reproducible dataset prepared with zero data leakage risk (verified 0 duplicates and 0 sequential frame overlap). Ready for Phase 2 training.
+
+## ADR-004: Video Frame Extraction & GPS Synchronization Architecture
+- **Status**: Approved & Executed (Phase 3)
+- **Context**: Raw dashcam video files (`Dataset/Videos/`) require frame extraction for object detection and tracking. Future deployments will stream GPS tracks, but real hardware source has not been finalized.
+- **Decision**:
+  1. Decouple video extraction from YOLO inference; store extracted frames under `data/processed/frames/` with deterministic IDs (`{video_id}_f{frame_number:06d}`).
+  2. Use standard OpenCV sequential reading with configurable step/interval to guarantee zero timestamp drift without compression seek artifacts.
+  3. Build modular, zero-dependency GPS parsers (`GPXGPSParser` and `CSVGPSParser`) using standard library `xml.etree.ElementTree` and `csv`.
+  4. Implement linear coordinate and circular heading interpolation with a strict max gap threshold (default 5.0s); label dropouts as `UNRELIABLE_DELTA` and out-of-bounds as `TIME_OUT_OF_BOUNDS`.
+  5. Enforce safety policy: Never generate fake coordinates; never treat vehicle GPS coordinate as defect coordinate; attach explicit confidence radius ($r_{\text{conf}}$) and disclaimer.
+- **Consequences**: Modular ingestion engine ready for both offline test datasets and future live camera/GPS integrations. Baseline 56 frames extracted from 3 videos; test suite with 19 tests verified.

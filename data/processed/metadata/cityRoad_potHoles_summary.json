@@ -1,0 +1,48 @@
+{
+  "pipeline_version": "1.0.0",
+  "execution_timestamp": "2026-11-19T09:07:42.663978+00:00",
+  "video_metadata": {
+    "video_id": "cityRoad_potHoles",
+    "file_name": "cityRoad_potHoles.mp4",
+    "file_path": "D:\\PothHole Detection\\Dataset\\Videos\\cityRoad_potHoles.mp4",
+    "file_size_bytes": 4200360,
+    "width": 640,
+    "height": 360,
+    "fps": 23.98,
+    "total_frames": 525,
+    "duration_sec": 21.9,
+    "fourcc": "h264"
+  },
+  "extraction_config": {
+    "sampling_interval_sec": 1.0,
+    "sampling_step_frames": null,
+    "output_format": "jpg",
+    "jpeg_quality": 95,
+    "target_resolution": null
+  },
+  "gps_configuration": {
+    "gps_track_provided": false,
+    "gps_file": null,
+    "video_start_time": null,
+    "total_gps_points_loaded": 0
+  },
+  "results": {
+    "total_video_frames": 525,
+    "extracted_frames_count": 22,
+    "sync_status_breakdown": {
+      "EXACT_MATCH": 0,
+      "INTERPOLATED": 0,
+      "TIME_OUT_OF_BOUNDS": 0,
+      "UNRELIABLE_DELTA": 0,
+      "NO_GPS_DATA": 22
+    },
+    "synchronized_with_coordinates_count": 0,
+    "geographical_bounds": null
+  },
+  "output_artifacts": {
+    "frames_directory": "data\\processed\\frames\\cityRoad_potHoles",
+    "frames_metadata_json": "data\\processed\\metadata\\cityRoad_potHoles_frames.json",
+    "frames_metadata_csv": "data\\processed\\metadata\\cityRoad_potHoles_frames.csv",
+    "summary_json": "data\\processed\\metadata\\cityRoad_potHoles_summary.json"
+  }
+}

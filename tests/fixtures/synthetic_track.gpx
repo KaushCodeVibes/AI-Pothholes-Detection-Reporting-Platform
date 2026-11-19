@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SYNTHETIC TEST FIXTURE: DO NOT USE FOR REAL DEPLOYMENT
+  AI Pothole Detection & Government Escalation Platform — Phase 3 Test Data
+  Simulated GPS track along a 30-second driving trajectory in Bangalore, India.
+-->
+<gpx version="1.1" creator="Antigravity-Synthetic-GPS-Generator" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>SYNTHETIC TEST TRACK - PHASE 3 VERIFICATION ONLY</name>
+    <desc>Synthetic track to test interpolation, exact matching, and boundary conditions.</desc>
+    <time>2026-11-19T10:00:00Z</time>
+  </metadata>
+  <trk>
+    <name>Synthetic_Dashcam_Drive</name>
+    <trkseg>
+      <trkpt lat="12.9715987" lon="77.5945627">
+        <ele>920.5</ele>
+        <time>2026-11-19T10:00:00Z</time>
+        <speed>10.0</speed>
+        <course>45.0</course>
+        <hdop>1.1</hdop>
+      </trkpt>
+      <trkpt lat="12.9716623" lon="77.5946263">
+        <ele>920.6</ele>
+        <time>2026-11-19T10:00:02Z</time>
+        <speed>10.2</speed>
+        <course>45.0</course>
+        <hdop>1.1</hdop>
+      </trkpt>
+      <trkpt lat="12.9717259" lon="77.5946899">
+        <ele>920.7</ele>
+        <time>2026-11-19T10:00:04Z</time>
+        <speed>10.1</speed>
+        <course>46.0</course>
+        <hdop>1.2</hdop>
+      </trkpt>
+      <trkpt lat="12.9717895" lon="77.5947535">
+        <ele>920.8</ele>
+        <time>2026-11-19T10:00:06Z</time>
+        <speed>9.8</speed>
+        <course>45.5</course>
+        <hdop>1.2</hdop>
+      </trkpt>
+      <trkpt lat="12.9718531" lon="77.5948171">
+        <ele>921.0</ele>
+        <time>2026-11-19T10:00:08Z</time>
+        <speed>10.0</speed>
+        <course>45.0</course>
+        <hdop>1.0</hdop>
+      </trkpt>
+      <trkpt lat="12.9719167" lon="77.5948807">
+        <ele>921.1</ele>
+        <time>2026-11-19T10:00:10Z</time>
+        <speed>10.5</speed>
+        <course>44.0</course>
+        <hdop>1.1</hdop>
+      </trkpt>
+      <!-- Deliberate 8-second gap between 10:00:10 and 10:00:18 to test UNRELIABLE_DELTA -->
+      <trkpt lat="12.9721711" lon="77.5951351">
+        <ele>921.5</ele>
+        <time>2026-11-19T10:00:18Z</time>
+        <speed>10.0</speed>
+        <course>45.0</course>
+        <hdop>1.3</hdop>
+      </trkpt>
+      <trkpt lat="12.9722347" lon="77.5951987">
+        <ele>921.7</ele>
+        <time>2026-11-19T10:00:20Z</time>
+        <speed>10.1</speed>
+        <course>45.0</course>
+        <hdop>1.2</hdop>
+      </trkpt>
+      <trkpt lat="12.9722983" lon="77.5952623">
+        <ele>921.8</ele>
+        <time>2026-11-19T10:00:22Z</time>
+        <speed>10.2</speed>
+        <course>45.0</course>
+        <hdop>1.1</hdop>
+      </trkpt>
+      <trkpt lat="12.9723619" lon="77.5953259">
+        <ele>922.0</ele>
+        <time>2026-11-19T10:00:25Z</time>
+        <speed>9.9</speed>
+        <course>46.0</course>
+        <hdop>1.0</hdop>
+      </trkpt>
+    </trkseg>
+  </trk>
+</gpx>

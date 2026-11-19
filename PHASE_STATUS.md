@@ -5,8 +5,8 @@
   - [x] Checkpoint 1: Dataset Audit — COMPLETED and APPROVED
   - [x] Checkpoint 2: Dataset Cleaning & Validation — COMPLETED and APPROVED
   - [x] Checkpoint 3: YOLO Dataset Preparation — COMPLETED and VALIDATED
-- [ ] **Phase 2: Custom YOLO Training & Benchmarking** — READY FOR AUTHORIZATION
-- [ ] **Phase 3: Video Frame Extraction & GPS Timestamp Synchronization**
+- [ ] **Phase 2: Custom YOLO Training & Benchmarking** — IN PROGRESS (Manual execution on college workstation)
+- [x] **Phase 3: Video Frame Extraction & GPS Timestamp Synchronization** — PIPELINE COMPLETED ✅ (Field hardware GPS track pending)
 - [ ] **Phase 4: Object Tracking & Spatial Deduplication**
 - [ ] **Phase 5: Database & PostGIS Setup**
 - [ ] **Phase 6: Core Backend API & Object Storage**
@@ -72,6 +72,35 @@
 
 ---
 
-### Next Phase: Phase 2 — Custom YOLO Training & Benchmarking
-- **Status**: READY FOR USER AUTHORIZATION
-- Hardware Target: NVIDIA RTX 2050 (4 GB VRAM) with mixed precision FP16 and batch sizing calibrated for 4 GB VRAM.
+### Phase 2: Custom YOLO Training & Benchmarking — IN PROGRESS
+- **Execution Target**: College HP Workstation (NVIDIA RTX 2050 4 GB VRAM)
+- **Status**: Executing separately/manually as authorized.
+
+---
+
+### Phase 3: Video Frame Extraction & GPS Timestamp Synchronization — COMPLETED ✅
+- **Status**: PIPELINE COMPLETED and VERIFIED (Real-world Hardware GPS data pending field recording)
+- **Documentation**: Saved in `docs/phase-3/video_gps_pipeline.md`
+- **Modules Created**:
+  - `src/video/extractor.py`: OpenCV frame extractor with configurable sampling interval, frame IDs, resolution resizing.
+  - `src/gps/models.py`: Data models (`GPSPoint`, `GPSMatchingResult`) and `SyncStatus` definitions.
+  - `src/gps/parsers.py`: Zero-dependency GPX & CSV track parsers with auto column mapping and timestamp resolvers.
+  - `src/gps/synchronizer.py`: Temporal alignment engine with linear interpolation, circular heading interpolation, bounds checking, and confidence radius computation.
+  - `src/pipeline/video_pipeline.py`: Consolidated pipeline orchestrator generating JSON and CSV metadata and summary metrics.
+  - `scripts/run_video_pipeline.py`: User-friendly CLI runner script.
+- **Verification & Testing**:
+  - 19 unit & integration tests passing (`tests/test_gps_parser.py`, `tests/test_gps_synchronizer.py`, `tests/test_frame_extractor.py`, `tests/test_video_pipeline.py`).
+  - Successfully executed across all 3 source videos (`Dataset/Videos/`):
+    - `cityRoad_potHoles-side.mp4`: 25 frames extracted (sampling 1.0 fps).
+    - `cityRoad_potHoles.mp4`: 22 frames extracted (sampling 1.0 fps).
+    - `ruralRoad_potHoles.mp4`: 9 frames extracted (sampling 1.0 fps).
+    - Total: 56 frames extracted in 3.8s, all assigned `NO_GPS_DATA` with clean null coordinates (no fake coordinates generated).
+  - Validated with synthetic GPX track (`tests/fixtures/synthetic_track.gpx`) confirming `EXACT_MATCH`, `INTERPOLATED`, and `UNRELIABLE_DELTA` gap detection.
+- **Pending Field Items**:
+  - Finalization of physical GPS hardware logger or mobile app for real vehicle deployments.
+  - Recording of live GPS tracks during physical road trials.
+
+---
+
+### Next Phase: Phase 4 — Object Tracking & Spatial Deduplication
+- **Status**: PENDING AUTHORIZATION (Dependent on Phase 2 model weights and Phase 3 frame sequences).
