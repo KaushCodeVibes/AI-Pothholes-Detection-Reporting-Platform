@@ -4,11 +4,16 @@
     "require_synchronized_gps": true
   },
   "statistics": {
-    "total_observations_analyzed": 6,
+    "total_observations_preserved": 6,
+    "gps_matchable_observations_count": 0,
+    "insufficient_gps_observations_count": 6,
     "candidate_duplicate_groups_count": 0,
-    "observations_in_duplicate_groups": 0,
-    "unique_observations_count": 0,
-    "unmatchable_observations_insufficient_gps_count": 6
+    "observations_in_candidate_groups_count": 0,
+    "confirmed_unique_gps_observations_count": 0
+  },
+  "interpretation_notes": {
+    "insufficient_gps_meaning": "Observations with missing, out-of-bounds, or unreliable GPS synchronization cannot be spatially clustered. They are fully preserved in tracking records but excluded from candidate duplicate grouping until reliable geographic coordinates become available.",
+    "candidate_group_meaning": "Clusters of observations sharing close vehicle observation proximity (<= threshold). Represents candidate spatial proximity, not verified physical ground-truth identity."
   },
   "candidate_duplicate_groups": [],
   "unique_observation_ids": [],

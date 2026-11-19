@@ -44,6 +44,7 @@ htmlcov/
 # --- Secrets, Keys & Credentials ---
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *.pkcs12
@@ -66,6 +67,9 @@ auth/
 Thumbs.db
 desktop.ini
 .DS_Store
+*.db
+*.sqlite
+*.sqlite3
 
 # --- Machine Learning Runs & Model Weights ---
 runs/

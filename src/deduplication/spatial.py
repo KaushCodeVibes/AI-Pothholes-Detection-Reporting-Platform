@@ -242,20 +242,33 @@ class SpatialDeduplicator:
         report_json_path = out_path / "spatial_deduplication_report.json"
         groups_csv_path = out_path / "candidate_duplicate_groups.csv"
 
-        # Summary
+        # Summary statistics calculation
+        total_obs = sum(g.member_count for g in candidate_groups) + len(unique_observations) + len(unmatchable_observations)
+        gps_matchable_count = sum(g.member_count for g in candidate_groups) + len(unique_observations)
+
         summary = {
             "deduplication_parameters": {
                 "max_distance_meters": self.max_distance_meters,
                 "require_synchronized_gps": self.require_synchronized_gps,
             },
             "statistics": {
-                "total_observations_analyzed": (
-                    len(candidate_groups) + len(unique_observations) + len(unmatchable_observations)
-                ),
+                "total_observations_preserved": total_obs,
+                "gps_matchable_observations_count": gps_matchable_count,
+                "insufficient_gps_observations_count": len(unmatchable_observations),
                 "candidate_duplicate_groups_count": len(candidate_groups),
-                "observations_in_duplicate_groups": sum(g.member_count for g in candidate_groups),
-                "unique_observations_count": len(unique_observations),
-                "unmatchable_observations_insufficient_gps_count": len(unmatchable_observations),
+                "observations_in_candidate_groups_count": sum(g.member_count for g in candidate_groups),
+                "confirmed_unique_gps_observations_count": len(unique_observations),
+            },
+            "interpretation_notes": {
+                "insufficient_gps_meaning": (
+                    "Observations with missing, out-of-bounds, or unreliable GPS synchronization cannot be "
+                    "spatially clustered. They are fully preserved in tracking records but excluded "
+                    "from candidate duplicate grouping until reliable geographic coordinates become available."
+                ),
+                "candidate_group_meaning": (
+                    "Clusters of observations sharing close vehicle observation proximity (<= threshold). "
+                    "Represents candidate spatial proximity, not verified physical ground-truth identity."
+                ),
             },
             "candidate_duplicate_groups": [g.to_dict() for g in candidate_groups],
             "unique_observation_ids": [o.observation_id for o in unique_observations],

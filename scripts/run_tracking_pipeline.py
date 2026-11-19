@@ -114,7 +114,7 @@ def main():
         sys.exit(1)
 
     pipeline = VideoTrackerPipeline(base_output_dir=args.output_dir)
-    all_observations: List[TrackObservation] = []
+    all_observations: list[TrackObservation] = []
 
     print(f"Starting tracking pipeline for {len(target_video_meta)} video(s)...")
 
@@ -185,10 +185,10 @@ def main():
         dedup_summary = deduplicator.export_deduplication_results(groups, uniques, unmatchables, dedup_dir)
 
         print(f"Spatial Deduplication Summary:")
-        print(f"  Candidate Duplicate Groups: {len(groups)}")
-        print(f"  Observations in Groups: {sum(g.member_count for g in groups)}")
-        print(f"  Unique Observations: {len(uniques)}")
-        print(f"  Unmatchable (Insufficient GPS): {len(unmatchables)}")
+        print(f"  Total Observations Preserved: {dedup_summary['statistics']['total_observations_preserved']}")
+        print(f"  GPS-Matchable Observations: {dedup_summary['statistics']['gps_matchable_observations_count']}")
+        print(f"  Insufficient GPS Observations: {dedup_summary['statistics']['insufficient_gps_observations_count']}")
+        print(f"  Candidate Duplicate Groups: {dedup_summary['statistics']['candidate_duplicate_groups_count']}")
         print(f"  Artifacts saved in: {dedup_dir}")
 
 
