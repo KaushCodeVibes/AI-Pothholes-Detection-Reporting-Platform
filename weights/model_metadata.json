@@ -1,0 +1,49 @@
+{
+  "project": "AI Pothole Detection & Government Escalation Platform (RoadDefect OS)",
+  "phase": "Phase 2",
+  "model_metadata": {
+    "model_id": "baseline_yolo26s_attempt2",
+    "architecture": "YOLO26s",
+    "weights_filename": "best.pt",
+    "sha256": "F636C46DA8CF44EF4D7AC0D9F763A2964DFD037240F0FDE8725CE5A5C2BF1D65",
+    "file_size_bytes": 20319045,
+    "integration_date": "2026-11-20T16:25:00+05:30",
+    "source_experiment": "baseline_yolo26s_gpu0_attempt2",
+    "base_pretrained_weights": "yolo26s.pt",
+    "epochs_trained": 100,
+    "best_epoch": 88
+  },
+  "operating_parameters": {
+    "confidence_threshold": 0.70,
+    "nms_iou_threshold": 0.60,
+    "canonical_image_size": 640,
+    "default_device": "cpu",
+    "classes": {
+      "0": "pothole"
+    }
+  },
+  "validation_evidence": {
+    "validation_images": 66,
+    "ground_truth_potholes": 187,
+    "best_val_map50": 0.81229,
+    "best_val_map50_95": 0.60136,
+    "threshold_sweep_at_conf_0_70": {
+      "true_positives": 137,
+      "false_positives": 11,
+      "false_negatives": 50,
+      "precision": 0.9257,
+      "recall": 0.7326,
+      "f1_score": 0.8179
+    }
+  },
+  "preserved_test_metrics_reporting_only": {
+    "test_images": 67,
+    "ground_truth_potholes": 161,
+    "true_positives": 99,
+    "false_positives": 5,
+    "false_negatives": 62,
+    "precision": 0.9519,
+    "recall": 0.6149,
+    "f1_score": 0.7472
+  }
+}

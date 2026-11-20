@@ -183,37 +183,62 @@ def run_video_processing_pipeline(
             weights_path = worker_settings.YOLO_WEIGHTS_PATH
             has_real_weights = weights_path.is_file()
 
-            if not use_mock and not has_real_weights:
-                # Controlled state: WAITING_FOR_MODEL
-                duration = time.time() - start_time
-                repo.update_job_status(
-                    job_id_str=job_id,
-                    status=JobStatus.WAITING_FOR_MODEL,
-                    stage=ProcessingStage.YOLO_INFERENCE,
-                    progress=50.0,
-                    error_code="MODEL_WEIGHTS_PENDING",
-                    error_msg=(
-                        "Custom YOLO26s weights (best.pt) are pending from Phase 2 training. "
-                        "Job is placed in WAITING_FOR_MODEL state until weights are provided."
-                    ),
-                    duration_sec=duration,
-                )
-                session.commit()
-                return {
-                    "success": False,
-                    "status": JobStatus.WAITING_FOR_MODEL.value,
-                    "message": "Model weights pending from Phase 2. Job paused in WAITING_FOR_MODEL.",
-                }
+            if not use_mock:
+                if not has_real_weights:
+                    # Controlled state: WAITING_FOR_MODEL
+                    duration = time.time() - start_time
+                    repo.update_job_status(
+                        job_id_str=job_id,
+                        status=JobStatus.WAITING_FOR_MODEL,
+                        stage=ProcessingStage.YOLO_INFERENCE,
+                        progress=50.0,
+                        error_code="MODEL_WEIGHTS_PENDING",
+                        error_msg=(
+                            f"Custom YOLO26s weights (best.pt) are pending from Phase 2 training (checked at {weights_path}). "
+                            "Job is placed in WAITING_FOR_MODEL state until weights are provided."
+                        ),
+                        duration_sec=duration,
+                    )
+                    session.commit()
+                    return {
+                        "success": False,
+                        "status": JobStatus.WAITING_FOR_MODEL.value,
+                        "message": f"Model weights missing at {weights_path}. Job paused in WAITING_FOR_MODEL.",
+                    }
+
+                # Verify non-empty weights
+                if weights_path.stat().st_size == 0:
+                    duration = time.time() - start_time
+                    repo.update_job_status(
+                        job_id_str=job_id,
+                        status=JobStatus.FAILED,
+                        stage=ProcessingStage.YOLO_INFERENCE,
+                        progress=50.0,
+                        error_code="MODEL_WEIGHTS_CORRUPT",
+                        error_msg=f"Model weights file at {weights_path} is empty (0 bytes).",
+                        duration_sec=duration,
+                    )
+                    session.commit()
+                    return {
+                        "success": False,
+                        "status": JobStatus.FAILED.value,
+                        "message": f"Model weights file at {weights_path} is empty.",
+                    }
 
             detector: BaseDetector
-            if use_mock or not has_real_weights:
+            if use_mock:
                 detector = MockDetector(
                     detection_rate=params.get("mock_detection_rate", 0.5),
                     potholes_per_detection=params.get("mock_potholes_per_detection", 1),
                 )
                 load_images = False
             else:
-                detector = YOLODetectionAdapter(weights_path=weights_path)
+                detector = YOLODetectionAdapter(
+                    weights_path=weights_path,
+                    conf_threshold=worker_settings.YOLO_CONF_THRESHOLD,
+                    iou_threshold=worker_settings.YOLO_IOU_THRESHOLD,
+                    device=worker_settings.YOLO_DEVICE,
+                )
                 load_images = True
 
             # Stage 5: ByteTrack Multi-Object Tracking & Observation Synthesis (75%)

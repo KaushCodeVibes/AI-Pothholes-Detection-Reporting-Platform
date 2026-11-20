@@ -105,3 +105,22 @@
   6. **Enterprise Architecture Sections**: Implement 8 dedicated navigation views: Overview (KPIs, Recharts distributions, recent activity), Pothole Map (interactive GIS), Video Management (upload, metadata inspection, processing triggers), Processing Jobs (stage progress, auto-refresh polling), Observations (spatial telemetry, filters, grievance drafting), Complaints (review gate, audit history timeline), Escalations (24h SLA hierarchy, manual trigger, dispatch status), Settings (API health probes, model status, municipal rules).
 - **Consequences**: Complete government-grade frontend dashboard operational. Clean production build verified with Vite and TypeScript compiler. 100% backend compatibility with versioned `/api/v1/` endpoints.
 
+## ADR-010: Phase 2 Custom YOLO26s Model Audit, Validation-Driven Selection & Integration Architecture
+- **Status**: Approved & Executed (Phase 2)
+- **Context**: Phase 2 custom training generated candidate YOLO26s models (`baseline_yolo26s_gpu0_attempt2` and `recall_improvement_yolo26s_finetune_v1`). An authoritative audit was required to evaluate training integrity, resolve historical evaluation discrepancies, select the production checkpoint strictly using validation data, and integrate the model into the Main Project without breaking existing generic detector defaults or allowing silent mock fallbacks.
+- **Decision**:
+  1. **Validation-Exclusive Model Selection**: Baseline YOLO26s (`baseline_yolo26s_gpu0_attempt2`) is selected over Experiment 2 strictly on validation metrics:
+     - Baseline Val mAP50-95: **0.6014** (epoch 88) vs Exp 2: **0.5093** (epoch 1).
+     - Baseline Val F1 at optimal `conf=0.70`: **0.8179** vs Exp 2 at `conf=0.65`: **0.7966**.
+     - Baseline cuts validation False Positives by **52.2%** (11 vs 23 FP), paramount in municipal governance to prevent bogus civic repair dispatches.
+  2. **Preserved Test Reporting Evidence**: Independent test set metrics (TP=99, FP=5, FN=62, Precision=95.19%, Recall=61.49%, F1=0.7472) confirm generalization as historical reporting evidence. Test set was not used for selection, and test evaluation will not be rerun.
+  3. **Discrepancy Resolution**:
+     - *IoU Bug*: Line 571 in `phase2_test_prediction_audit.py` had an index typo (`box1[1]` instead of `box2[1]`) distorting IoU on 2 images; true baseline at `conf=0.25` is TP=115.
+     - *Batching Stride*: Batched inference (`batch=16`) vs single-image loop shifted letterbox bilinear interpolation on 3 borderline images (`potholes434`, `potholes516`, `potholes615`); single-frame unbatched evaluation matches the Main Project's operational inference path.
+  4. **Centralized Model Profile & Default Protection**: Generic defaults in `YOLODetectionAdapter` (`conf_threshold=0.25`, `iou_threshold=0.45`) are preserved. Dedicated `ProductionModelProfile` in `src/detection/config.py` binds operating thresholds `conf=0.70` and `iou=0.60` specifically to the production checkpoint.
+  5. **Mock Detector Containment**: Eliminated silent fallback to `MockDetector`. `MockDetector` requires explicit `use_mock=True` or `--demo-mock`. In production runs, absent/corrupt weights raise `ModelUnavailableError` and transition jobs to `WAITING_FOR_MODEL` or `FAILED`.
+  6. **Deployment & Archival**: Checkpoint deployed to `weights/best.pt` with SHA-256 `F636C46DA8CF44EF4D7AC0D9F763A2964DFD037240F0FDE8725CE5A5C2BF1D65`, archived under `models/phase2/baseline_yolo26s_gpu0_attempt2/`, with metadata ledger in `weights/model_metadata.json`.
+  7. **Integration Verification**: Live inference smoke test using validation image `dataset_yolo/images/val/potholes157.png` verified detection contract compliance (predicted pothole with 0.8059 confidence). All 89 project unit/integration tests pass (100% green).
+- **Consequences**: Phase 2 fully completed and production model active in Main Project. ByteTrack and Celery pipeline runner operational with live weights.
+
+

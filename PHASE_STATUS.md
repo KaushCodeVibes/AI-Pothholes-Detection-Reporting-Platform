@@ -5,9 +5,9 @@
   - [x] Checkpoint 1: Dataset Audit — COMPLETED and APPROVED
   - [x] Checkpoint 2: Dataset Cleaning & Validation — COMPLETED and APPROVED
   - [x] Checkpoint 3: YOLO Dataset Preparation — COMPLETED and VALIDATED
-- [ ] **Phase 2: Custom YOLO Training & Benchmarking** — IN PROGRESS (Manual execution on college workstation)
+- [x] **Phase 2: Custom YOLO Training & Benchmarking** — COMPLETED & INTEGRATED ✅
 - [x] **Phase 3: Video Frame Extraction & GPS Timestamp Synchronization** — PIPELINE COMPLETED ✅ (Field hardware GPS track pending)
-- [x] **Phase 4: Object Tracking & Spatial Deduplication** — PIPELINE COMPLETED ✅ (Phase 2 weights & hardware GPS tracks pending)
+- [x] **Phase 4: Object Tracking & Spatial Deduplication** — PIPELINE COMPLETED & INTEGRATED ✅ (Integrated with Phase 2 weights; field hardware GPS tracks pending)
 - [x] **Phase 5: Database & PostGIS Setup** — COMPLETED ✅
 - [x] **Phase 6: Core Backend API & Object Storage** — COMPLETED ✅
 - [x] **Phase 7: Background Worker & Escalation Engine** — COMPLETED ✅
@@ -72,9 +72,33 @@
 
 ---
 
-### Phase 2: Custom YOLO Training & Benchmarking — IN PROGRESS
-- **Execution Target**: College HP Workstation (NVIDIA RTX 2050 4 GB VRAM)
-- **Status**: Executing separately/manually as authorized.
+### Phase 2: Custom YOLO Training & Benchmarking — COMPLETED & INTEGRATED ✅
+- **Execution Target**: Dedicated GPU Workstation (Completed) & Personal Laptop (Integration & Production Inference)
+- **Status**: COMPLETED, AUDITED, AND INTEGRATED
+- **Artifacts & Lineage**:
+  - Primary Deployment Checkpoint: `weights/best.pt`
+  - Archival Model Checkpoint: `models/phase2/baseline_yolo26s_gpu0_attempt2/best.pt`
+  - Cryptographic Verification: SHA-256 `F636C46DA8CF44EF4D7AC0D9F763A2964DFD037240F0FDE8725CE5A5C2BF1D65` (20,319,045 bytes, ~19.38 MB)
+  - Provenance & Metadata Ledger: `weights/model_metadata.json`
+- **Validation-Driven Model Selection**:
+  - Model selection strictly evaluated on the 66-image Validation split (187 ground truth potholes).
+  - Selected Candidate: **Baseline YOLO26s (`baseline_yolo26s_gpu0_attempt2`)**
+  - Validation mAP50-95: **0.6014** (epoch 88) vs Experiment 2's **0.5093** (epoch 1).
+  - Peak Validation F1 at `conf=0.70`: **0.8179** (Precision: 92.57%, Recall: 73.26%, FP: 11) vs Exp 2 at `conf=0.65`: **0.7966** (Precision: 85.80%, Recall: 74.33%, FP: 23).
+  - Baseline reduced False Positives by **52.2%** on validation data, critical for preventing bogus municipal repair dispatches.
+- **Preserved Test Reporting Evidence**:
+  - Independent 67-image Test split (161 ground truth potholes) at `conf=0.70`:
+  - True Positives: 99, False Positives: 5, False Negatives: 62.
+  - Precision: **95.19%**, Recall: **61.49%**, F1 Score: **0.7472**.
+- **Historical Discrepancy Resolutions**:
+  - Resolved `conf=0.25` IoU calculation typo in `phase2_test_prediction_audit.py` line 571 (`box1[1]` vs `box2[1]`). Clean formula in `phase2_error_analysis_visualization.py` confirmed true baseline TP=115.
+  - Resolved `conf=0.70` evaluation variance: Batched inference (`batch=16`) vs single-image loop shifted letterbox bilinear interpolation on 3 borderline images (`potholes434`, `potholes516`, `potholes615`). Single-frame evaluation reflects Main Project production execution.
+- **Architectural Integration**:
+  - `src/detection/config.py`: Introduced `ProductionModelProfile` with operating thresholds `conf=0.70`, `iou=0.60`, and expected SHA-256 without mutating generic `YOLODetectionAdapter` defaults.
+  - `src/workers/pipeline_runner.py`: Eliminated silent `MockDetector` fallback. Missing/corrupted weights trigger explicit `WAITING_FOR_MODEL` or `FAILED` state.
+- **Verification & Testing**:
+  - Smoke test executed on validation image `dataset_yolo/images/val/potholes157.png` (`tests/test_production_model_integration.py`), verifying PyTorch contract (detected pothole at 0.8059 confidence).
+  - Full project test suite: **89 tests passing (100% OK)**.
 
 ---
 
@@ -103,7 +127,7 @@
 ---
 
 ### Phase 4: Object Tracking & Spatial Deduplication — COMPLETED ✅
-- **Status**: PIPELINE COMPLETED and VERIFIED (Phase 2 Custom Model Weights Pending)
+- **Status**: PIPELINE COMPLETED, VERIFIED & INTEGRATED WITH PHASE 2 WEIGHTS (Field hardware GPS tracks pending)
 - **Documentation**: Saved in `docs/phase-4/tracking_and_spatial_deduplication.md`
 - **Modules Created**:
   - `src/detection/models.py`: Bounding box detection data models (`Detection`).
@@ -123,9 +147,9 @@
 - **Phase 3 Technical Review Corrections Documented**:
   - Clarified coordinate interpolation as linear latitude/longitude interpolation (planar approximation suitable for intervals $\le 5$s).
   - Explicitly qualified GPS confidence radius as a provisional heuristic estimate.
-- **Pending Dependencies**:
-  - Phase 2 custom-trained YOLO26s weights (`best.pt`) currently training on college workstation.
-  - Live field GPS tracks from physical vehicle road trials.
+- **Integrated & Pending Dependencies**:
+  - Phase 2 custom-trained YOLO26s weights (`weights/best.pt`) deployed and integrated.
+  - Live field GPS tracks from physical vehicle road trials pending.
 
 ---
 
