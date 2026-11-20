@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { LandingPage } from '@/pages/LandingPage';
 import { OverviewPage } from '@/pages/OverviewPage';
 import { MapPage } from '@/pages/MapPage';
 import { VideosPage } from '@/pages/VideosPage';
@@ -14,8 +15,12 @@ export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<MainLayout />}>
-          <Route index element={<OverviewPage />} />
+        {/* Standalone Landing Page at root route */}
+        <Route path="/" element={<LandingPage />} />
+
+        {/* Operational Dashboard routes under MainLayout */}
+        <Route element={<MainLayout />}>
+          <Route path="overview" element={<OverviewPage />} />
           <Route path="map" element={<MapPage />} />
           <Route path="videos" element={<VideosPage />} />
           <Route path="jobs" element={<JobsPage />} />
@@ -23,8 +28,10 @@ export const App: React.FC = () => {
           <Route path="complaints" element={<ComplaintsPage />} />
           <Route path="escalations" element={<EscalationsPage />} />
           <Route path="settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
+
+        {/* Catch-all redirect to root */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
