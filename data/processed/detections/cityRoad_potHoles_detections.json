@@ -1,182 +1,74 @@
 [
   {
-    "frame_id": "cityRoad_potHoles_f000000",
-    "video_id": "cityRoad_potHoles",
-    "frame_number": 0,
-    "timestamp_sec": 0.0,
-    "bbox": [
-      200.0,
-      150.0,
-      280.0,
-      200.0
-    ],
-    "confidence": 0.85,
-    "class_id": 0,
-    "class_name": "pothole",
-    "width": 80.0,
-    "height": 50.0,
-    "area": 4000.0
-  },
-  {
-    "frame_id": "cityRoad_potHoles_f000024",
-    "video_id": "cityRoad_potHoles",
-    "frame_number": 24,
-    "timestamp_sec": 1.001,
-    "bbox": [
-      205.0,
-      170.0,
-      290.0,
-      225.0
-    ],
-    "confidence": 0.8,
-    "class_id": 0,
-    "class_name": "pothole",
-    "width": 85.0,
-    "height": 55.0,
-    "area": 4675.0
-  },
-  {
-    "frame_id": "cityRoad_potHoles_f000048",
-    "video_id": "cityRoad_potHoles",
-    "frame_number": 48,
-    "timestamp_sec": 2.002,
-    "bbox": [
-      210.0,
-      190.0,
-      300.0,
-      250.0
-    ],
-    "confidence": 0.75,
-    "class_id": 0,
-    "class_name": "pothole",
-    "width": 90.0,
-    "height": 60.0,
-    "area": 5400.0
-  },
-  {
-    "frame_id": "cityRoad_potHoles_f000072",
-    "video_id": "cityRoad_potHoles",
-    "frame_number": 72,
-    "timestamp_sec": 3.003,
-    "bbox": [
-      215.0,
-      210.0,
-      310.0,
-      275.0
-    ],
-    "confidence": 0.7,
-    "class_id": 0,
-    "class_name": "pothole",
-    "width": 95.0,
-    "height": 65.0,
-    "area": 6175.0
-  },
-  {
     "frame_id": "cityRoad_potHoles_f000096",
     "video_id": "cityRoad_potHoles",
     "frame_number": 96,
     "timestamp_sec": 4.004,
     "bbox": [
-      220.0,
-      230.0,
-      320.0,
-      300.0
+      0.0,
+      278.16,
+      547.93,
+      360.0
     ],
-    "confidence": 0.65,
+    "confidence": 0.6488,
     "class_id": 0,
     "class_name": "pothole",
-    "width": 100.0,
-    "height": 70.0,
-    "area": 7000.0
+    "width": 547.93,
+    "height": 81.84,
+    "area": 44845.15
   },
   {
-    "frame_id": "cityRoad_potHoles_f000192",
+    "frame_id": "cityRoad_potHoles_f000120",
     "video_id": "cityRoad_potHoles",
-    "frame_number": 192,
-    "timestamp_sec": 8.008,
+    "frame_number": 120,
+    "timestamp_sec": 5.005,
     "bbox": [
-      400.0,
-      160.0,
-      480.0,
-      210.0
+      0.0,
+      277.97,
+      559.36,
+      360.0
     ],
-    "confidence": 0.9,
+    "confidence": 0.6628,
     "class_id": 0,
     "class_name": "pothole",
-    "width": 80.0,
-    "height": 50.0,
-    "area": 4000.0
+    "width": 559.36,
+    "height": 82.03,
+    "area": 45886.67
   },
   {
-    "frame_id": "cityRoad_potHoles_f000216",
+    "frame_id": "cityRoad_potHoles_f000144",
     "video_id": "cityRoad_potHoles",
-    "frame_number": 216,
-    "timestamp_sec": 9.009,
+    "frame_number": 144,
+    "timestamp_sec": 6.006,
     "bbox": [
-      408.0,
-      178.0,
-      492.0,
-      232.0
+      94.15,
+      274.06,
+      640.0,
+      360.0
     ],
-    "confidence": 0.86,
+    "confidence": 0.7142,
     "class_id": 0,
     "class_name": "pothole",
-    "width": 84.0,
-    "height": 54.0,
-    "area": 4536.0
+    "width": 545.85,
+    "height": 85.94,
+    "area": 46912.63
   },
   {
-    "frame_id": "cityRoad_potHoles_f000240",
+    "frame_id": "cityRoad_potHoles_f000168",
     "video_id": "cityRoad_potHoles",
-    "frame_number": 240,
-    "timestamp_sec": 10.01,
+    "frame_number": 168,
+    "timestamp_sec": 7.007,
     "bbox": [
-      416.0,
-      196.0,
-      504.0,
-      254.0
+      43.72,
+      276.21,
+      640.0,
+      360.0
     ],
-    "confidence": 0.82,
+    "confidence": 0.5626,
     "class_id": 0,
     "class_name": "pothole",
-    "width": 88.0,
-    "height": 58.0,
-    "area": 5104.0
-  },
-  {
-    "frame_id": "cityRoad_potHoles_f000264",
-    "video_id": "cityRoad_potHoles",
-    "frame_number": 264,
-    "timestamp_sec": 11.011,
-    "bbox": [
-      424.0,
-      214.0,
-      516.0,
-      276.0
-    ],
-    "confidence": 0.78,
-    "class_id": 0,
-    "class_name": "pothole",
-    "width": 92.0,
-    "height": 62.0,
-    "area": 5704.0
-  },
-  {
-    "frame_id": "cityRoad_potHoles_f000288",
-    "video_id": "cityRoad_potHoles",
-    "frame_number": 288,
-    "timestamp_sec": 12.012,
-    "bbox": [
-      432.0,
-      232.0,
-      528.0,
-      298.0
-    ],
-    "confidence": 0.74,
-    "class_id": 0,
-    "class_name": "pothole",
-    "width": 96.0,
-    "height": 66.0,
-    "area": 6336.0
+    "width": 596.28,
+    "height": 83.79,
+    "area": 49962.9
   }
 ]
