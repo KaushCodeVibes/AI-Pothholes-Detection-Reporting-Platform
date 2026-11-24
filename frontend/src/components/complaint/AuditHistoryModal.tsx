@@ -50,27 +50,27 @@ export const AuditHistoryModal: React.FC<AuditHistoryModalProps> = ({
     >
       <div className="space-y-4 text-xs">
         {isLoading ? (
-          <div className="py-8 text-center text-slate-500">Loading audit history...</div>
+          <div className="py-8 text-center text-purple-300 font-mono animate-pulse">Loading audit history...</div>
         ) : errorMessage ? (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-800">
+          <div className="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl text-rose-200">
             {errorMessage}
           </div>
         ) : history.length === 0 ? (
           <div className="py-8 text-center text-slate-400">No audit records found.</div>
         ) : (
-          <div className="relative border-l-2 border-slate-200 ml-3 pl-4 space-y-6">
+          <div className="relative border-l-2 border-purple-500/25 ml-3 pl-4 space-y-6">
             {history.map((item, idx) => (
               <div key={item.id || idx} className="relative group">
                 {/* Dot */}
-                <div className="absolute -left-[23px] top-0.5 w-3 h-3 rounded-full bg-blue-600 border-2 border-white shadow-xs"></div>
+                <div className="absolute -left-[23px] top-1 w-3.5 h-3.5 rounded-full bg-purple-600 border-2 border-[#0f0e1c] shadow-[0_0_8px_#c084fc]" />
 
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+                <div className="bg-[#141224] border border-purple-500/20 rounded-xl p-3.5 space-y-2.5 shadow-md">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">
+                    <span className="font-bold text-white uppercase tracking-wider text-[11px] font-mono">
                       {item.action}
                     </span>
-                    <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
+                    <span className="text-[10px] text-slate-400 flex items-center gap-1 font-mono">
+                      <Clock className="w-3 h-3 text-purple-400" />
                       {new Date(item.created_at).toLocaleString()}
                     </span>
                   </div>
@@ -79,21 +79,21 @@ export const AuditHistoryModal: React.FC<AuditHistoryModalProps> = ({
                     {item.from_status ? (
                       <>
                         <StatusBadge status={item.from_status} />
-                        <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                        <ArrowRight className="w-3.5 h-3.5 text-purple-400" />
                       </>
                     ) : null}
                     <StatusBadge status={item.to_status} />
                   </div>
 
                   {item.details && (
-                    <p className="text-[11px] text-slate-600 leading-normal bg-white p-2 rounded border border-slate-100">
+                    <p className="text-[11px] text-purple-200/90 leading-normal bg-[#0c0b16] p-2.5 rounded-lg border border-purple-500/15 font-mono">
                       {item.details}
                     </p>
                   )}
 
-                  <div className="text-[10px] text-slate-400 flex items-center gap-1 pt-0.5">
-                    <User className="w-3 h-3" />
-                    <span>Actor: <strong className="text-slate-600">{item.actor}</strong></span>
+                  <div className="text-[10px] text-slate-400 flex items-center gap-1.5 pt-0.5">
+                    <User className="w-3 h-3 text-purple-400" />
+                    <span>Actor: <strong className="text-white font-mono">{item.actor}</strong></span>
                   </div>
                 </div>
               </div>
@@ -104,4 +104,3 @@ export const AuditHistoryModal: React.FC<AuditHistoryModalProps> = ({
     </Modal>
   );
 };
-

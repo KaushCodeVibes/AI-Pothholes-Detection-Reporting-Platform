@@ -56,7 +56,7 @@ export const EscalationsPage: React.FC = () => {
     {
       header: 'Escalation ID',
       render: (e: EscalationEvent) => (
-        <span className="font-mono text-xs font-semibold text-slate-800">
+        <span className="font-mono text-xs font-semibold text-purple-200">
           {e.event_id.substring(0, 8)}...
         </span>
       ),
@@ -66,7 +66,7 @@ export const EscalationsPage: React.FC = () => {
       render: (e: EscalationEvent) => (
         <Link 
           to="/complaints" 
-          className="font-mono text-xs text-blue-600 hover:underline flex items-center gap-1"
+          className="font-mono text-xs text-purple-400 hover:text-purple-300 hover:underline flex items-center gap-1"
         >
           {e.complaint_id.substring(0, 8)}...
         </Link>
@@ -78,12 +78,14 @@ export const EscalationsPage: React.FC = () => {
         const isCommissioner = (e.escalation_level || 1) >= 2;
         return (
           <div className="space-y-0.5">
-            <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${
-              isCommissioner ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-amber-100 text-amber-800 border border-amber-200'
+            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+              isCommissioner 
+                ? 'bg-purple-900/40 text-purple-200 border-purple-400/40 shadow-[0_0_8px_rgba(168,85,247,0.25)]' 
+                : 'bg-amber-950/40 text-amber-300 border-amber-500/30'
             }`}>
               Tier {e.escalation_level} Escalation
             </span>
-            <span className="block text-[11px] text-slate-600 font-medium">
+            <span className="block text-[11px] text-slate-400 font-mono mt-0.5">
               {e.escalation_status || 'ESCALATED'}
             </span>
           </div>
@@ -93,21 +95,23 @@ export const EscalationsPage: React.FC = () => {
     {
       header: 'Trigger Justification',
       render: (e: EscalationEvent) => (
-        <div className="text-xs text-slate-700 max-w-xs">
-          <span className="font-medium text-rose-700 block">24h SLA Exceeded</span>
-          <span className="text-[11px] text-slate-500">{e.notes || 'Unacknowledged by Junior Engineer within mandatory 24-hour statutory window.'}</span>
+        <div className="text-xs text-slate-300 max-w-xs">
+          <span className="font-bold text-rose-400 block font-mono">24h SLA Exceeded</span>
+          <span className="text-[11px] text-slate-400 mt-0.5 block leading-normal">
+            {e.notes || 'Unacknowledged by Junior Engineer within mandatory 24-hour statutory window.'}
+          </span>
         </div>
       ),
     },
     {
       header: 'Dispatch Telemetry',
       render: (e: EscalationEvent) => (
-        <div className="text-xs space-y-0.5">
-          <div className="flex items-center gap-1 text-slate-600 font-mono text-[11px]">
-            <Mail className="w-3 h-3 text-slate-400" />
-            <span>{e.escalated_to_officer_id || 'ward.engineer@pune.gov.in'}</span>
+        <div className="text-xs space-y-1">
+          <div className="flex items-center gap-1.5 text-slate-300 font-mono text-[11px]">
+            <Mail className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+            <span className="truncate">{e.escalated_to_officer_id || 'ward.engineer@pune.gov.in'}</span>
           </div>
-          <span className="inline-block text-[10px] text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 font-mono">
+          <span className="inline-block text-[10px] text-purple-300 bg-purple-950/40 px-2 py-0.5 rounded border border-purple-500/25 font-mono">
             Mock Dispatch Verified
           </span>
         </div>
@@ -116,7 +120,7 @@ export const EscalationsPage: React.FC = () => {
     {
       header: 'Triggered At',
       render: (e: EscalationEvent) => (
-        <span className="text-xs text-slate-500 font-mono">
+        <span className="text-xs text-slate-400 font-mono">
           {new Date(e.triggered_at).toLocaleString()}
         </span>
       ),
@@ -124,12 +128,12 @@ export const EscalationsPage: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 max-w-7xl mx-auto pb-12">
       {/* Simulation Notice */}
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
-        <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-        <div className="text-xs text-amber-900 leading-relaxed">
-          <p className="font-semibold text-amber-950 mb-1">
+      <div className="glass-panel rounded-2xl p-4.5 flex items-start gap-3.5 border border-purple-500/25 bg-gradient-to-r from-purple-950/25 to-[#0e0d1c] shadow-lg">
+        <ShieldAlert className="w-5 h-5 text-purple-400 shrink-0 mt-0.5 animate-pulse" />
+        <div className="text-xs text-slate-300 leading-relaxed">
+          <p className="font-bold text-white mb-1">
             24-Hour Municipal SLA Engine & Notification Simulation
           </p>
           <p>
@@ -140,44 +144,44 @@ export const EscalationsPage: React.FC = () => {
 
       {/* Escalation Hierarchy Stepper Card */}
       <Card>
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="p-2 border-b border-purple-500/10 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-slate-700" />
-            <h3 className="text-sm font-semibold text-slate-800">Statutory 24-Hour Escalation Hierarchy</h3>
+            <TrendingUp className="w-4 h-4 text-purple-400" />
+            <h3 className="text-sm font-bold text-white tracking-tight">Statutory 24-Hour Escalation Hierarchy</h3>
           </div>
-          <span className="text-[11px] text-slate-400 font-mono">PMC Citizen Charter Rule 4(A)</span>
+          <span className="text-[11px] text-purple-300/70 font-mono">PMC Citizen Charter Rule 4(A)</span>
         </div>
 
-        <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50 relative overflow-hidden">
+        <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="glass-panel rounded-xl p-4 border border-purple-500/20 relative overflow-hidden group hover:border-purple-500/40 transition-colors">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">Tier 1 • Primary</span>
-              <span className="bg-slate-200 text-slate-700 font-mono text-[10px] px-2 py-0.5 rounded font-semibold">0 - 24 Hours</span>
+              <span className="text-xs font-bold text-purple-300 uppercase tracking-wider">Tier 1 • Primary</span>
+              <span className="bg-[#1c1930] text-purple-200 border border-purple-500/30 font-mono text-[10px] px-2 py-0.5 rounded font-semibold">0 - 24 Hours</span>
             </div>
-            <h4 className="text-sm font-bold text-slate-900">Junior Ward Engineer</h4>
-            <p className="text-xs text-slate-500 mt-1">
+            <h4 className="text-sm font-bold text-white">Junior Ward Engineer</h4>
+            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
               Field inspection, ground-truth verification of defect coordinates, and preliminary work order initiation.
             </p>
           </div>
 
-          <div className="border border-amber-200 rounded-xl p-4 bg-amber-50/40 relative overflow-hidden">
+          <div className="glass-panel rounded-xl p-4 border border-amber-500/30 bg-amber-950/10 relative overflow-hidden group hover:border-amber-500/50 transition-colors">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-amber-800 uppercase tracking-wider">Tier 2 • Escalated</span>
-              <span className="bg-amber-200 text-amber-900 font-mono text-[10px] px-2 py-0.5 rounded font-semibold">24 - 48 Hours</span>
+              <span className="text-xs font-bold text-amber-300 uppercase tracking-wider">Tier 2 • Escalated</span>
+              <span className="bg-amber-950/40 text-amber-200 border border-amber-500/40 font-mono text-[10px] px-2 py-0.5 rounded font-semibold">24 - 48 Hours</span>
             </div>
-            <h4 className="text-sm font-bold text-slate-900">Assistant Municipal Commissioner</h4>
-            <p className="text-xs text-slate-600 mt-1">
+            <h4 className="text-sm font-bold text-white">Assistant Municipal Commissioner</h4>
+            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
               Automated escalation on unacknowledged complaints. Zone administrative review and contractor accountability reprimand.
             </p>
           </div>
 
-          <div className="border border-purple-200 rounded-xl p-4 bg-purple-50/40 relative overflow-hidden">
+          <div className="glass-panel rounded-xl p-4 border border-purple-500/35 bg-purple-950/20 relative overflow-hidden group hover:border-purple-500/60 transition-colors">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-purple-800 uppercase tracking-wider">Tier 3 • Critical</span>
-              <span className="bg-purple-200 text-purple-900 font-mono text-[10px] px-2 py-0.5 rounded font-semibold">&gt; 48 Hours</span>
+              <span className="text-xs font-bold text-purple-300 uppercase tracking-wider">Tier 3 • Critical</span>
+              <span className="bg-purple-900/40 text-purple-200 border border-purple-500/40 font-mono text-[10px] px-2 py-0.5 rounded font-semibold">&gt; 48 Hours</span>
             </div>
-            <h4 className="text-sm font-bold text-slate-900">Additional Municipal Commissioner</h4>
-            <p className="text-xs text-slate-600 mt-1">
+            <h4 className="text-sm font-bold text-white">Additional Municipal Commissioner</h4>
+            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
               Central PMC Road Department review, public grievance dashboard flagging, and statutory audit logging.
             </p>
           </div>
@@ -185,11 +189,11 @@ export const EscalationsPage: React.FC = () => {
       </Card>
 
       {/* Manual SLA Trigger Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl p-4">
+      <div className="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-purple-500/25">
         <div>
-          <h4 className="text-sm font-bold text-slate-900">Evaluate 24-Hour Statutory Deadlines</h4>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Query all active submitted complaints and generate escalation events for any unacknowledged dossiers past SLA.
+          <h4 className="text-sm font-bold text-white tracking-tight">Evaluate Grievance Deadlines & Escalation Engine</h4>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Query all active submitted complaints and trigger automated escalation events for any unacknowledged dossiers past their response deadline (5-minute demo or 24-hour SLA).
           </p>
         </div>
 
@@ -201,13 +205,13 @@ export const EscalationsPage: React.FC = () => {
             onClick={handleTriggerCheck}
             disabled={checking}
           >
-            {checking ? 'Checking SLAs...' : 'Run SLA Check Now'}
+            {checking ? 'Evaluating SLAs...' : 'Run SLA Check Now'}
           </Button>
 
           <Button
             variant="outline"
             size="sm"
-            icon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+            icon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-purple-400' : ''}`} />}
             onClick={fetchEscalations}
           >
             Refresh
@@ -217,15 +221,15 @@ export const EscalationsPage: React.FC = () => {
 
       {/* Check Results Banner */}
       {checkResult && (
-        <div className="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs space-y-1 font-mono">
-          <div className="flex items-center gap-2 text-emerald-400 font-semibold text-sm">
+        <div className="glass-panel p-4.5 rounded-2xl text-xs space-y-1.5 font-mono border border-emerald-500/30 bg-[#0e161c] shadow-lg">
+          <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
             <CheckCircle2 className="w-4 h-4" />
             <span>SLA Evaluation Complete</span>
           </div>
-          <div>Overdue Dossiers Scanned: {checkResult.overdue_scanned}</div>
-          <div>Officers Escalated: {checkResult.officer_escalated}</div>
-          <div>Manual Review Flagged: {checkResult.manual_review_flagged}</div>
-          <div className="text-slate-400 text-[11px] pt-1 border-t border-slate-800">
+          <div className="text-slate-300">Overdue Dossiers Scanned: <strong className="text-white">{checkResult.overdue_scanned}</strong></div>
+          <div className="text-slate-300">Officers Escalated: <strong className="text-white">{checkResult.officer_escalated}</strong></div>
+          <div className="text-slate-300">Manual Review Flagged: <strong className="text-white">{checkResult.manual_review_flagged}</strong></div>
+          <div className="text-slate-400 text-[11px] pt-1.5 border-t border-purple-500/15">
             Timestamp: {checkResult.timestamp}
           </div>
         </div>
@@ -233,15 +237,15 @@ export const EscalationsPage: React.FC = () => {
 
       {/* Escalation Events Table */}
       <Card>
-        <div className="p-4 border-b border-slate-100">
-          <h3 className="text-sm font-semibold text-slate-900">Escalation Audit Ledger</h3>
+        <div className="p-2 border-b border-purple-500/10">
+          <h3 className="text-sm font-bold text-white tracking-tight">Escalation Audit Ledger</h3>
         </div>
 
         {loading ? (
           <LoadingState message="Loading escalation records..." />
         ) : escalations.length === 0 ? (
           <EmptyState
-            icon={<TrendingUp className="w-8 h-8 text-slate-400" />}
+            icon={<TrendingUp className="w-8 h-8 text-purple-400" />}
             title="No escalations recorded"
             description="All complaints are within statutory response windows or awaiting submission."
           />
@@ -258,4 +262,5 @@ export const EscalationsPage: React.FC = () => {
     </div>
   );
 };
+
 export default EscalationsPage;

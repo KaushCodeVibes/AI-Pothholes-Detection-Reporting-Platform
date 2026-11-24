@@ -18,7 +18,8 @@ import {
   Send, 
   History, 
   ShieldCheck, 
-  RefreshCw
+  RefreshCw,
+  MapPin
 } from 'lucide-react';
 
 export const ComplaintsPage: React.FC = () => {
@@ -71,10 +72,10 @@ export const ComplaintsPage: React.FC = () => {
       header: 'Complaint Reference',
       render: (c: ComplaintSummary) => (
         <div>
-          <span className="font-mono text-xs font-semibold text-slate-800 block">
+          <span className="font-mono text-xs font-semibold text-purple-200 block">
             {c.complaint_id.substring(0, 8)}...
           </span>
-          <span className="text-[11px] text-slate-500 font-medium truncate max-w-[200px] block" title={c.title}>
+          <span className="text-[11px] text-slate-300 font-medium truncate max-w-[200px] block mt-0.5" title={c.title}>
             {c.title}
           </span>
         </div>
@@ -86,9 +87,18 @@ export const ComplaintsPage: React.FC = () => {
         <div className="space-y-1">
           <StatusBadge status={c.status} />
           {c.status === 'SUBMITTED' && c.escalation_deadline_utc && (
-            <div className="text-[10px] text-slate-500 flex items-center gap-1 font-mono">
-              <Clock className="w-3 h-3 text-amber-500" />
-              Due: {new Date(c.escalation_deadline_utc).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            <div className="text-[10px] text-amber-300 flex items-center gap-1 font-mono">
+              <Clock className="w-3 h-3 text-amber-400" />
+              {(() => {
+                const diffSec = Math.round((new Date(c.escalation_deadline_utc).getTime() - Date.now()) / 1000);
+                if (diffSec <= 0) return 'Overdue / Escalating';
+                if (diffSec < 3600) {
+                  const m = Math.floor(diffSec / 60);
+                  const s = diffSec % 60;
+                  return `${m}m ${s}s remaining`;
+                }
+                return `Due: ${new Date(c.escalation_deadline_utc).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+              })()}
             </div>
           )}
         </div>
@@ -101,11 +111,18 @@ export const ComplaintsPage: React.FC = () => {
       ),
     },
     {
-      header: 'Administrative Ward',
+      header: 'Sector / Ward',
       render: (c: ComplaintSummary) => (
         <div className="text-xs">
-          <span className="font-medium text-slate-800 block">{c.jurisdiction || 'Shivajinagar'}</span>
-          <span className="text-[11px] text-slate-500">PMC Zone</span>
+          <span className="font-medium text-white block">{c.jurisdiction || 'PMC Ward'}</span>
+          {c.location_id ? (
+            <span className="text-[11px] text-purple-300 font-mono flex items-center gap-1 mt-0.5">
+              <MapPin className="w-3 h-3 text-purple-400" />
+              {c.location_id}
+            </span>
+          ) : (
+            <span className="text-[11px] text-slate-500 font-mono">PMC Zone</span>
+          )}
         </div>
       ),
     },
@@ -115,11 +132,11 @@ export const ComplaintsPage: React.FC = () => {
         <div className="text-xs">
           {c.assigned_officer_name ? (
             <>
-              <span className="font-medium text-slate-800 block">{c.assigned_officer_name}</span>
-              <span className="text-[11px] text-slate-500 font-mono">Junior Engineer</span>
+              <span className="font-medium text-purple-200 block">{c.assigned_officer_name}</span>
+              <span className="text-[11px] text-slate-400 font-mono">Junior Engineer</span>
             </>
           ) : (
-            <span className="text-slate-400 italic">Unassigned (Pending Review)</span>
+            <span className="text-slate-400 italic font-mono text-[11px]">Unassigned (Review Pending)</span>
           )}
         </div>
       ),
@@ -162,7 +179,7 @@ export const ComplaintsPage: React.FC = () => {
             <Button
               variant="outline"
               size="sm"
-              icon={<CheckCircle2 className="w-3 h-3 text-emerald-600" />}
+              icon={<CheckCircle2 className="w-3 h-3 text-emerald-400" />}
               onClick={() => handleAcknowledge(c.complaint_id)}
             >
               Acknowledge
@@ -172,7 +189,7 @@ export const ComplaintsPage: React.FC = () => {
           <Button
             variant="ghost"
             size="sm"
-            icon={<History className="w-3.5 h-3.5" />}
+            icon={<History className="w-3.5 h-3.5 text-purple-300" />}
             onClick={() => setHistoryComplaintId(c.complaint_id)}
             title="View Audit Trail"
           />
@@ -182,16 +199,16 @@ export const ComplaintsPage: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 max-w-7xl mx-auto pb-12">
       {/* Governance Gate Policy Banner */}
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
-        <ShieldCheck className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
-        <div className="text-xs text-blue-900 leading-relaxed">
-          <p className="font-semibold text-blue-950 mb-1">
+      <div className="glass-panel rounded-2xl p-4.5 flex items-start gap-3.5 border border-purple-500/25 bg-gradient-to-r from-purple-950/25 to-[#0e0d1c] shadow-lg">
+        <ShieldCheck className="w-5 h-5 text-purple-400 shrink-0 mt-0.5 animate-pulse" />
+        <div className="text-xs text-slate-300 leading-relaxed">
+          <p className="font-bold text-white mb-1">
             Mandatory Human Review Gate Policy (Decision DEC-12)
           </p>
           <p>
-            No complaint may be submitted automatically to municipal systems without explicit human review and approval. All AI detections enter as <span className="font-semibold">DRAFT</span>. Upon human verification of evidence and assignment to the competent ward engineer, status advances to <span className="font-semibold">APPROVED</span>, enabling submission and activating the 24-hour SLA countdown.
+            No complaint may be submitted automatically to municipal systems without explicit human review and approval. All AI detections enter as <span className="font-semibold text-purple-200">DRAFT</span>. Upon human verification of evidence and assignment to the competent ward engineer, status advances to <span className="font-semibold text-emerald-300">APPROVED</span>, enabling submission and activating the 24-hour SLA countdown.
           </p>
         </div>
       </div>
@@ -199,11 +216,11 @@ export const ComplaintsPage: React.FC = () => {
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <FileCheck2 className="w-5 h-5 text-slate-700" />
+          <h2 className="text-lg font-bold text-white flex items-center gap-2 tracking-tight">
+            <FileCheck2 className="w-5 h-5 text-purple-400" />
             Municipal Grievance Dossiers
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Pune Municipal Corporation (PMC) road defect escalation workflow and audit compliance.
           </p>
         </div>
@@ -211,7 +228,7 @@ export const ComplaintsPage: React.FC = () => {
         <Button
           variant="outline"
           size="sm"
-          icon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+          icon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-purple-400' : ''}`} />}
           onClick={fetchComplaints}
         >
           Refresh Dossiers
@@ -219,32 +236,32 @@ export const ComplaintsPage: React.FC = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="bg-white border border-slate-200 rounded-lg p-3">
-          <div className="text-[11px] text-slate-500 font-medium">Total Complaints</div>
-          <div className="text-lg font-bold text-slate-900 mt-0.5">{complaints.length}</div>
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+        <div className="glass-panel rounded-xl p-3.5 border border-purple-500/20">
+          <div className="text-[11px] text-purple-300/70 font-semibold uppercase tracking-wider">Total Dossiers</div>
+          <div className="text-xl font-bold text-white font-mono mt-1">{complaints.length}</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3">
-          <div className="text-[11px] text-amber-600 font-medium">Pending Review (Draft)</div>
-          <div className="text-lg font-bold text-amber-700 mt-0.5">
+        <div className="glass-panel rounded-xl p-3.5 border border-purple-500/20">
+          <div className="text-[11px] text-amber-400 font-semibold uppercase tracking-wider">Draft (Review)</div>
+          <div className="text-xl font-bold text-amber-300 font-mono mt-1">
             {complaints.filter(c => c.status === 'DRAFT').length}
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3">
-          <div className="text-[11px] text-blue-600 font-medium">Approved (Ready)</div>
-          <div className="text-lg font-bold text-blue-700 mt-0.5">
+        <div className="glass-panel rounded-xl p-3.5 border border-purple-500/20">
+          <div className="text-[11px] text-purple-300 font-semibold uppercase tracking-wider">Approved (Ready)</div>
+          <div className="text-xl font-bold text-purple-200 font-mono mt-1">
             {complaints.filter(c => c.status === 'APPROVED').length}
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3">
-          <div className="text-[11px] text-purple-600 font-medium">Submitted (SLA Active)</div>
-          <div className="text-lg font-bold text-purple-700 mt-0.5">
+        <div className="glass-panel rounded-xl p-3.5 border border-purple-500/20">
+          <div className="text-[11px] text-sky-400 font-semibold uppercase tracking-wider">Submitted (24h SLA)</div>
+          <div className="text-xl font-bold text-sky-300 font-mono mt-1">
             {complaints.filter(c => c.status === 'SUBMITTED').length}
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3">
-          <div className="text-[11px] text-emerald-600 font-medium">Acknowledged / Resolved</div>
-          <div className="text-lg font-bold text-emerald-700 mt-0.5">
+        <div className="glass-panel rounded-xl p-3.5 border border-purple-500/20">
+          <div className="text-[11px] text-emerald-400 font-semibold uppercase tracking-wider">Resolved</div>
+          <div className="text-xl font-bold text-emerald-300 font-mono mt-1">
             {complaints.filter(c => c.status === 'ACKNOWLEDGED' || c.status === 'RESOLVED').length}
           </div>
         </div>
@@ -252,13 +269,13 @@ export const ComplaintsPage: React.FC = () => {
 
       {/* Filters Card */}
       <Card>
-        <div className="p-3 flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-600">Status:</span>
+        <div className="p-2 flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-semibold text-purple-300/80 uppercase tracking-wider">Status:</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-xs rounded-lg border border-slate-300 px-2.5 py-1 focus:border-blue-500 focus:outline-none bg-white"
+              className="text-xs rounded-xl border border-purple-500/25 px-3 py-1.5 focus:border-purple-500 focus:outline-none bg-[#121021] text-white"
             >
               <option value="all">All Statuses</option>
               <option value="DRAFT">DRAFT (Needs Review)</option>
@@ -270,12 +287,12 @@ export const ComplaintsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-600">Ward:</span>
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-semibold text-purple-300/80 uppercase tracking-wider">Ward:</span>
             <select
               value={wardFilter}
               onChange={(e) => setWardFilter(e.target.value)}
-              className="text-xs rounded-lg border border-slate-300 px-2.5 py-1 focus:border-blue-500 focus:outline-none bg-white"
+              className="text-xs rounded-xl border border-purple-500/25 px-3 py-1.5 focus:border-purple-500 focus:outline-none bg-[#121021] text-white"
             >
               <option value="all">All PMC Wards</option>
               <option value="Shivajinagar">Shivajinagar (Zone 3)</option>
@@ -294,7 +311,7 @@ export const ComplaintsPage: React.FC = () => {
           <LoadingState message="Loading municipal complaints..." />
         ) : filteredComplaints.length === 0 ? (
           <EmptyState
-            icon={<FileCheck2 className="w-8 h-8 text-slate-400" />}
+            icon={<FileCheck2 className="w-8 h-8 text-purple-400" />}
             title="No complaints found"
             description="Observations can be drafted into complaints from the Pothole Map or Observations view."
           />
@@ -351,4 +368,5 @@ export const ComplaintsPage: React.FC = () => {
     </div>
   );
 };
+
 export default ComplaintsPage;

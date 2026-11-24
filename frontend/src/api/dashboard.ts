@@ -11,6 +11,7 @@ export interface DashboardMetrics {
   totalObservations: number;
   gpsMatchableObservations: number;
   insufficientGpsObservations: number;
+  totalComplaints: number;
   pendingComplaints: number;
   activeEscalations: number;
   recentJobs: JobResponse[];
@@ -43,12 +44,19 @@ export const dashboardApi = {
     const observations = obsRes.status === 'fulfilled' ? obsRes.value.items : [];
     const totalObservations = obsRes.status === 'fulfilled' ? obsRes.value.total : 0;
 
-    const gpsMatchable = observations.filter(
-      (o) => o.vehicle_observation_latitude !== null && o.vehicle_observation_longitude !== null
-    ).length;
+    const gpsMatchable = observations.filter((o) => {
+      const lat = typeof o.vehicle_observation_latitude === 'number'
+        ? o.vehicle_observation_latitude
+        : (typeof o.vehicle_observation?.latitude === 'number' ? o.vehicle_observation.latitude : null);
+      const lon = typeof o.vehicle_observation_longitude === 'number'
+        ? o.vehicle_observation_longitude
+        : (typeof o.vehicle_observation?.longitude === 'number' ? o.vehicle_observation.longitude : null);
+      return lat !== null && lon !== null && !isNaN(lat) && !isNaN(lon);
+    }).length;
     const insufficientGps = observations.length - gpsMatchable;
 
     const complaints = complaintsRes.status === 'fulfilled' ? complaintsRes.value.items : [];
+    const totalComplaints = complaintsRes.status === 'fulfilled' ? complaintsRes.value.total : 0;
     const pendingComplaints = complaints.filter((c) =>
       ['DRAFT', 'PENDING_REVIEW', 'APPROVED', 'SUBMITTED', 'ESCALATION_PENDING'].includes(c.status)
     ).length;
@@ -78,6 +86,7 @@ export const dashboardApi = {
       totalObservations,
       gpsMatchableObservations: gpsMatchable,
       insufficientGpsObservations: insufficientGps,
+      totalComplaints,
       pendingComplaints,
       activeEscalations,
       recentJobs: jobs.slice(0, 5),

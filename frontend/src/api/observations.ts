@@ -17,17 +17,42 @@ export interface ObservationFilterParams {
   offset?: number;
 }
 
+export function normalizeObservation<T extends ObservationSummary>(obs: T): T {
+  if (!obs) return obs;
+  const vObs = obs.vehicle_observation;
+  const lat = typeof obs.vehicle_observation_latitude === 'number'
+    ? obs.vehicle_observation_latitude
+    : (typeof vObs?.latitude === 'number' ? vObs.latitude : null);
+  const lon = typeof obs.vehicle_observation_longitude === 'number'
+    ? obs.vehicle_observation_longitude
+    : (typeof vObs?.longitude === 'number' ? vObs.longitude : null);
+  const radius = typeof obs.provisional_confidence_radius_m === 'number'
+    ? obs.provisional_confidence_radius_m
+    : (typeof vObs?.provisional_confidence_radius_m === 'number' ? vObs.provisional_confidence_radius_m : null);
+
+  return {
+    ...obs,
+    vehicle_observation: vObs ?? (lat !== null && lon !== null ? { latitude: lat, longitude: lon, provisional_confidence_radius_m: radius } : null),
+    vehicle_observation_latitude: lat,
+    vehicle_observation_longitude: lon,
+    provisional_confidence_radius_m: radius,
+  };
+}
+
 export const observationsApi = {
   listObservations: async (params?: ObservationFilterParams): Promise<PaginatedResponse<ObservationSummary>> => {
     const res = await apiClient.get<PaginatedResponse<ObservationSummary>>('/api/v1/observations', {
       params,
     });
-    return res.data;
+    return {
+      ...res.data,
+      items: (res.data.items || []).map(normalizeObservation),
+    };
   },
 
   getObservation: async (observationId: string): Promise<ObservationDetail> => {
     const res = await apiClient.get<ObservationDetail>(`/api/v1/observations/${observationId}`);
-    return res.data;
+    return normalizeObservation(res.data);
   },
 
   createComplaint: async (observationId: string, req: ComplaintCreateRequest): Promise<ComplaintDetail> => {
@@ -47,10 +72,10 @@ export const observationsApi = {
     const res = await apiClient.get<PaginatedResponse<ObservationSummary>>('/api/v1/observations', {
       params,
     });
-    return res.data.items;
+    return (res.data.items || []).map(normalizeObservation);
   },
   get: async (observationId: string) => {
     const res = await apiClient.get<ObservationDetail>(`/api/v1/observations/${observationId}`);
-    return res.data;
+    return normalizeObservation(res.data);
   },
 };

@@ -1,11 +1,12 @@
 import axios, { AxiosError } from 'axios';
 
-// Default to http://localhost:8000 if VITE_API_BASE_URL is not set
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+// Default to same-origin (empty string) so Vite proxy handles requests seamlessly,
+// or fallback to environment variable if explicitly configured.
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
 export const apiClient = axios.create({
-  baseURL: API_BASE_URL,
-  timeout: 30000,
+  baseURL: API_BASE_URL || undefined,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -29,6 +30,9 @@ apiClient.interceptors.response.use(
         }
       }
       console.warn(`[API ${error.response.status}] ${errorMessage}`);
+    } else if (error.code === 'ECONNABORTED') {
+      errorMessage = 'Backend request timed out. The operation may still be executing in the background.';
+      console.error('[API Timeout]', error.message);
     } else if (error.request) {
       errorMessage = 'Unable to connect to the backend server. Please verify the FastAPI service is running on ' + API_BASE_URL;
       console.error('[API Network Error]', error.message);

@@ -2,36 +2,39 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { 
   LayoutDashboard, 
-  MapPin, 
   ArrowRight,
-  Compass
+  Compass,
+  Video,
+  Layers,
+  FileCheck2,
+  AlertTriangle
 } from 'lucide-react';
 
 export const PlatformPreview: React.FC = () => {
   return (
-    <section id="preview" className="py-24 bg-white border-t border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="preview" className="py-24 bg-[#0a0914] border-t border-purple-500/15 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-mono mb-3">
-            <LayoutDashboard className="w-3.5 h-3.5 text-teal-600" />
-            <span>Interactive Console Preview</span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-950/40 border border-purple-500/30 text-purple-300 text-xs font-mono mb-3 shadow-[0_0_12px_rgba(168,85,247,0.15)]">
+            <LayoutDashboard className="w-3.5 h-3.5 text-purple-400" />
+            <span>Interactive Operational Preview</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#162435] tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
             Designed for Municipal Decision-Makers
           </h2>
-          <p className="text-base text-slate-600 mt-3 leading-relaxed">
+          <p className="text-base text-slate-400 mt-3 leading-relaxed">
             A unified interface for engineers, field officers, and administrators to review video passes, 
             inspect geospatial tracks, and accelerate road repair timelines.
           </p>
         </div>
 
         {/* Dashboard Preview Frame Mockup */}
-        <div className="relative rounded-2xl bg-slate-900 border border-slate-800 p-2 sm:p-4 shadow-2xl overflow-hidden">
+        <div className="relative rounded-2xl bg-[#0e0d1d] border border-purple-500/30 p-2 sm:p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_30px_rgba(168,85,247,0.15)] overflow-hidden">
           
           {/* Top Window Chrome */}
-          <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 text-xs text-slate-400 font-mono">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-purple-500/15 text-xs text-slate-400 font-mono">
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
               <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
@@ -39,155 +42,82 @@ export const PlatformPreview: React.FC = () => {
               <span className="ml-2 text-slate-300">roaddefect-os.gov.internal/overview</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-teal-500/10 text-teal-300 border border-teal-500/30 text-[10px]">
-                Illustrative Preview
+              <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px]">
+                Live Console Mockup
               </span>
             </div>
           </div>
 
           {/* Inner Dashboard Mockup Body */}
-          <div className="bg-slate-50 p-4 sm:p-6 rounded-b-xl text-left space-y-6">
+          <div className="bg-[#07070b] p-4 sm:p-6 rounded-b-xl text-left space-y-5">
             
             {/* Mock Top Banner */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center justify-between text-xs text-blue-900">
-              <div className="flex items-center gap-2">
-                <Compass className="w-4 h-4 text-blue-600 shrink-0" />
-                <span className="font-semibold">
-                  Location Governance Active: All coordinates represent vehicle observation locations (±15m).
+            <div className="bg-purple-950/20 border border-purple-500/25 rounded-xl p-3.5 flex items-center justify-between text-xs text-purple-200">
+              <div className="flex items-center gap-2.5">
+                <Compass className="w-4 h-4 text-purple-400 shrink-0" />
+                <span className="font-semibold text-white">
+                  Location Governance Active: All coordinates represent vehicle observation fixes (±15m).
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-blue-700 hidden md:inline">
+              <span className="text-[10px] font-mono text-purple-300 hidden md:inline">
                 Pune Zone 3 (Shivajinagar)
               </span>
             </div>
 
-            {/* Mock KPI Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-                <div className="text-xs text-slate-500 font-medium">Survey Videos</div>
-                <div className="text-2xl font-bold text-slate-900 mt-1">3 Completed</div>
-                <div className="text-[11px] text-teal-600 mt-1">100% Ingested</div>
+            {/* Mock Metric Cards */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="glass-panel rounded-xl p-4 border border-purple-500/20">
+                <div className="flex justify-between items-start">
+                  <span className="text-[11px] text-purple-300/70 font-semibold uppercase">Total Videos</span>
+                  <Video className="w-4 h-4 text-purple-400" />
+                </div>
+                <div className="text-2xl font-bold text-white font-mono mt-1">3</div>
+                <div className="text-[10px] text-slate-400 mt-1">3 processed with YOLO26s</div>
               </div>
-              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-                <div className="text-xs text-slate-500 font-medium">Pothole Tracks</div>
-                <div className="text-2xl font-bold text-slate-900 mt-1">56 Observations</div>
-                <div className="text-[11px] text-blue-600 mt-1">ByteTrack Associated</div>
+              <div className="glass-panel rounded-xl p-4 border border-purple-500/20">
+                <div className="flex justify-between items-start">
+                  <span className="text-[11px] text-indigo-300/70 font-semibold uppercase">Observations</span>
+                  <Layers className="w-4 h-4 text-indigo-400" />
+                </div>
+                <div className="text-2xl font-bold text-white font-mono mt-1">5</div>
+                <div className="text-[10px] text-slate-400 mt-1">Synthesized tracklets</div>
               </div>
-              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-                <div className="text-xs text-slate-500 font-medium">Vehicle GPS Fixes</div>
-                <div className="text-2xl font-bold text-slate-900 mt-1">100% Georeferenced</div>
-                <div className="text-[11px] text-cyan-600 mt-1">±15m Radius</div>
+              <div className="glass-panel rounded-xl p-4 border border-purple-500/20">
+                <div className="flex justify-between items-start">
+                  <span className="text-[11px] text-purple-300/70 font-semibold uppercase">Complaints</span>
+                  <FileCheck2 className="w-4 h-4 text-purple-400" />
+                </div>
+                <div className="text-2xl font-bold text-white font-mono mt-1">0</div>
+                <div className="text-[10px] text-slate-400 mt-1">Human review pending</div>
               </div>
-              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-                <div className="text-xs text-slate-500 font-medium">Active Escalations</div>
-                <div className="text-2xl font-bold text-slate-900 mt-1">0 Critical</div>
-                <div className="text-[11px] text-emerald-600 mt-1">Within 24h SLA</div>
+              <div className="glass-panel rounded-xl p-4 border border-purple-500/20">
+                <div className="flex justify-between items-start">
+                  <span className="text-[11px] text-rose-300/70 font-semibold uppercase">Escalations</span>
+                  <AlertTriangle className="w-4 h-4 text-rose-400" />
+                </div>
+                <div className="text-2xl font-bold text-white font-mono mt-1">0</div>
+                <div className="text-[10px] text-slate-400 mt-1">All SLAs satisfied</div>
               </div>
             </div>
 
-            {/* Split View: Mini Map + Complaint Dossier List */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              
-              {/* Left: GIS Map Visual Preview */}
-              <div className="lg:col-span-7 bg-slate-900 rounded-xl border border-slate-800 p-4 text-white relative h-64 overflow-hidden flex flex-col justify-between">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <div className="flex items-center gap-1.5 text-cyan-400">
-                    <MapPin className="w-4 h-4" />
-                    <span>GIS DEFECT OVERLAY</span>
-                  </div>
-                  <span className="text-[10px] text-slate-400">Shivajinagar Survey Corridor</span>
-                </div>
-
-                {/* Simulated Map Markers */}
-                <div className="relative w-full h-36 flex items-center justify-around">
-                  <div className="relative flex flex-col items-center">
-                    <div className="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500 flex items-center justify-center animate-ping" />
-                    <div className="absolute top-1 w-6 h-6 rounded-full bg-rose-600 text-white font-mono text-[9px] font-bold flex items-center justify-center shadow-lg">
-                      94%
-                    </div>
-                    <span className="text-[9px] font-mono text-slate-300 mt-3 bg-slate-950/80 px-1 rounded">
-                      Track #042
-                    </span>
-                  </div>
-
-                  <div className="relative flex flex-col items-center">
-                    <div className="w-6 h-6 rounded-full bg-amber-500 text-white font-mono text-[9px] font-bold flex items-center justify-center shadow-lg">
-                      78%
-                    </div>
-                    <span className="text-[9px] font-mono text-slate-300 mt-2 bg-slate-950/80 px-1 rounded">
-                      Track #019
-                    </span>
-                  </div>
-
-                  <div className="relative flex flex-col items-center">
-                    <div className="w-6 h-6 rounded-full bg-rose-600 text-white font-mono text-[9px] font-bold flex items-center justify-center shadow-lg">
-                      89%
-                    </div>
-                    <span className="text-[9px] font-mono text-slate-300 mt-2 bg-slate-950/80 px-1 rounded">
-                      Track #031
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 border-t border-slate-800 pt-2">
-                  <span>Leaflet Interactive GIS</span>
-                  <span className="text-teal-400">Layer: OpenStreetMap + Confidence Radius</span>
-                </div>
-              </div>
-
-              {/* Right: Complaint Ledger Preview */}
-              <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-800 pb-2 border-b border-slate-100">
-                  <span>Grievance Dossiers</span>
-                  <span className="text-[10px] font-mono text-slate-400">PMC Protocol</span>
-                </div>
-
-                <div className="space-y-2 text-xs">
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                    <div>
-                      <span className="font-semibold text-slate-800 block">Jangali Maharaj Road Defect</span>
-                      <span className="text-[10px] text-slate-500 font-mono">Assigned: Junior Engineer</span>
-                    </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-800 border border-blue-200">
-                      APPROVED
-                    </span>
-                  </div>
-
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                    <div>
-                      <span className="font-semibold text-slate-800 block">FC Road Cavity Track #019</span>
-                      <span className="text-[10px] text-slate-500 font-mono">Awaiting Operator Review</span>
-                    </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-                      DRAFT
-                    </span>
-                  </div>
-                </div>
-
-                <div className="pt-2 text-[11px] text-slate-500 text-center font-mono">
-                  Full 8-section administrative dashboard live
-                </div>
-              </div>
-
+            {/* Mock Action Strip */}
+            <div className="pt-2 flex items-center justify-between">
+              <span className="text-xs text-slate-400 font-mono">
+                Running Baseline YOLO26s (Conf 0.70 / IoU 0.60) on SQLite local backend
+              </span>
+              <Link
+                to="/overview"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md hover:shadow-purple-600/40"
+              >
+                <span>Open Full Interactive Dashboard</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
 
           </div>
-        </div>
-
-        {/* CTA Button to Live Operational Dashboard */}
-        <div className="mt-12 text-center">
-          <Link
-            to="/overview"
-            className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white shadow-lg shadow-teal-600/20 hover:shadow-cyan-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all"
-          >
-            <span>Explore the Operations Dashboard</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
         </div>
 
       </div>
     </section>
   );
 };
-
-export default PlatformPreview;

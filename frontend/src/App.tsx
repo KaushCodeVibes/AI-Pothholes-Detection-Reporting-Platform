@@ -10,6 +10,7 @@ import { ObservationsPage } from '@/pages/ObservationsPage';
 import { ComplaintsPage } from '@/pages/ComplaintsPage';
 import { EscalationsPage } from '@/pages/EscalationsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
+import { DatabaseManagementPage } from '@/pages/DatabaseManagementPage';
 
 export const App: React.FC = () => {
   return (
@@ -27,6 +28,7 @@ export const App: React.FC = () => {
           <Route path="observations" element={<ObservationsPage />} />
           <Route path="complaints" element={<ComplaintsPage />} />
           <Route path="escalations" element={<EscalationsPage />} />
+          <Route path="database" element={<DatabaseManagementPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
 

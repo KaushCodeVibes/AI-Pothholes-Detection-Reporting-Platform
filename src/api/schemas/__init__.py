@@ -35,6 +35,22 @@ from .complaint import (
     ComplaintAuditLogResponse,
 )
 from .escalation import EscalationEventResponse, EscalationCheckResult
+from .location import (
+    LocationBase,
+    LocationCreate,
+    LocationUpdate,
+    LocationStats,
+    LocationSummary,
+    LocationDetail,
+)
+from .operator import (
+    OperatorBase,
+    OperatorCreate,
+    OperatorUpdate,
+    OperatorResponse,
+    SeniorOperatorUpdate,
+    DatabaseOverviewResponse,
+)
 
 __all__ = [
     "ErrorResponse",

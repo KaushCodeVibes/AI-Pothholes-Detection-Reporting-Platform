@@ -13,6 +13,7 @@ class ComplaintCreateRequest(BaseModel):
     description: str = Field(..., min_length=5, description="Detailed explanation of the road surface condition")
     severity: str = Field(default="MEDIUM", description="Severity classification (LOW, MEDIUM, HIGH, CRITICAL)")
     evidence_urls: Optional[List[str]] = Field(default_factory=list, description="Links or storage keys to photo evidence")
+    location_id: Optional[str] = Field(None, description="Optional monitoring location identifier")
 
 
 class ComplaintApproveRequest(BaseModel):
@@ -64,6 +65,7 @@ class ComplaintSummary(BaseModel):
     escalation_deadline_utc: Optional[datetime] = Field(None, description="24-hour acknowledgement deadline")
     current_escalation_level: int = Field(default=0, description="Escalation level (0 = initial, 1 = escalated)")
     requires_manual_escalation: bool = Field(default=False, description="Flagged for manual triage")
+    location_id: Optional[str] = Field(None, description="Linked monitoring location ID")
     created_at: datetime = Field(..., description="Creation timestamp")
 
     model_config = ConfigDict(from_attributes=True)

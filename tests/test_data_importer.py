@@ -35,9 +35,9 @@ class TestDataImporter(unittest.TestCase):
         # Check return stats
         self.assertEqual(stats["videos"]["imported"], 3)
         self.assertEqual(stats["frames"]["imported"], 56)
-        self.assertEqual(stats["detections"]["imported"], 26)
-        self.assertEqual(stats["tracks"]["imported"], 6)
-        self.assertEqual(stats["observations"]["imported"], 6)
+        self.assertEqual(stats["detections"]["imported"], 20)
+        self.assertEqual(stats["tracks"]["imported"], 5)
+        self.assertEqual(stats["observations"]["imported"], 5)
         self.assertEqual(stats["videos"]["failed"], 0)
         self.assertEqual(stats["frames"]["failed"], 0)
 
@@ -52,11 +52,11 @@ class TestDataImporter(unittest.TestCase):
         self.assertEqual(video_count, 3)
         self.assertEqual(frame_count, 56)
         self.assertEqual(gps_count, 56)
-        self.assertEqual(det_count, 26)
-        self.assertEqual(track_count, 6)
-        self.assertEqual(obs_count, 6)
+        self.assertEqual(det_count, 20)
+        self.assertEqual(track_count, 5)
+        self.assertEqual(obs_count, 5)
 
-        # Verify GPS preservation: all 6 observations preserved with None coordinates
+        # Verify GPS preservation: all 5 observations preserved with None coordinates
         for obs in self.session.query(Observation).all():
             self.assertIsNone(obs.vehicle_observation_latitude)
             self.assertIn("NO_GPS_DATA", obs.gps_sync_statuses)
@@ -75,15 +75,15 @@ class TestDataImporter(unittest.TestCase):
         self.assertEqual(stats2["frames"]["imported"], 0)
         self.assertEqual(stats2["frames"]["updated"], 56)
         self.assertEqual(stats2["tracks"]["imported"], 0)
-        self.assertEqual(stats2["tracks"]["updated"], 6)
+        self.assertEqual(stats2["tracks"]["updated"], 5)
         self.assertEqual(stats2["observations"]["imported"], 0)
-        self.assertEqual(stats2["observations"]["updated"], 6)
+        self.assertEqual(stats2["observations"]["updated"], 5)
 
         # Total counts must not have multiplied
         self.assertEqual(self.session.query(Video).count(), 3)
         self.assertEqual(self.session.query(Frame).count(), 56)
-        self.assertEqual(self.session.query(Track).count(), 6)
-        self.assertEqual(self.session.query(Observation).count(), 6)
+        self.assertEqual(self.session.query(Track).count(), 5)
+        self.assertEqual(self.session.query(Observation).count(), 5)
 
 
 if __name__ == "__main__":

@@ -38,6 +38,74 @@ class Base(DeclarativeBase):
     pass
 
 
+class MonitoringLocation(Base):
+    """
+    Predefined municipal or jurisdictional road monitoring station / sector.
+
+    CRITICAL GOVERNANCE RULES:
+    1. Predefined database entries are user-managed only. No automated seed data.
+    2. Monitoring locations establish the administrative jurisdiction and default
+       assigned engineer/operator for dashcam surveys conducted in that sector.
+    3. Monitoring location coordinates represent the station / sector reference point,
+       not physical surveyed defect coordinates.
+    """
+    __tablename__ = "monitoring_locations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    location_id: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    latitude: Mapped[float] = mapped_column(Float, nullable=False)
+    longitude: Mapped[float] = mapped_column(Float, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    # Operator assignment mapping
+    assigned_operator_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    assigned_operator_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    assigned_operator_email: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
+    assigned_operator_phone: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    jurisdiction: Mapped[str] = mapped_column(String(128), default="PUNE_MUNICIPAL_CORP", nullable=False)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    # Relationships
+    videos: Mapped[List["Video"]] = relationship("Video", back_populates="location")
+    complaints: Mapped[List["Complaint"]] = relationship("Complaint", back_populates="location")
+
+    def __repr__(self) -> str:
+        return f"<MonitoringLocation location_id='{self.location_id}' name='{self.name}' active={self.is_active}>"
+
+
+class Operator(Base):
+    """
+    Municipal field operator or designated senior escalation recipient.
+    """
+    __tablename__ = "operators"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    operator_id: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    email: Mapped[str] = mapped_column(String(256), unique=True, index=True, nullable=False)
+    phone: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    designation: Mapped[str] = mapped_column(String(128), default="Field Officer", nullable=False)
+    role: Mapped[str] = mapped_column(String(64), default="OPERATOR", nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_senior: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    department: Mapped[str] = mapped_column(String(128), default="Roads & Infrastructure", nullable=False)
+    jurisdiction: Mapped[str] = mapped_column(String(128), default="PUNE_MUNICIPAL_CORP", nullable=False)
+    assigned_locations_json: Mapped[Optional[str]] = mapped_column(Text, default="[]", nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    def __repr__(self) -> str:
+        return f"<Operator id='{self.operator_id}' name='{self.name}' role='{self.role}' is_senior={self.is_senior}>"
+
+
 class Video(Base):
     """Source dashcam video metadata."""
     __tablename__ = "videos"
@@ -53,6 +121,12 @@ class Video(Base):
     total_frames: Mapped[int] = mapped_column(Integer, nullable=False)
     duration_sec: Mapped[float] = mapped_column(Float, nullable=False)
     fourcc: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
+    annotated_video_path: Mapped[Optional[str]] = mapped_column(String(1024), nullable=True)
+
+    # Optional Predefined Monitoring Location Association
+    location_id: Mapped[Optional[str]] = mapped_column(
+        String(64), ForeignKey("monitoring_locations.location_id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
@@ -60,6 +134,7 @@ class Video(Base):
     )
 
     # Relationships
+    location: Mapped[Optional["MonitoringLocation"]] = relationship("MonitoringLocation", back_populates="videos")
     frames: Mapped[List["Frame"]] = relationship("Frame", back_populates="video", cascade="all, delete-orphan")
     tracks: Mapped[List["Track"]] = relationship("Track", back_populates="video", cascade="all, delete-orphan")
     observations: Mapped[List["Observation"]] = relationship(
@@ -460,11 +535,17 @@ class Complaint(Base):
     current_escalation_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     requires_manual_escalation: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
+    # Optional Predefined Monitoring Location Association
+    location_id: Mapped[Optional[str]] = mapped_column(
+        String(64), ForeignKey("monitoring_locations.location_id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
 
+    location: Mapped[Optional["MonitoringLocation"]] = relationship("MonitoringLocation", back_populates="complaints")
     observation: Mapped["Observation"] = relationship("Observation", back_populates="complaints")
     audit_logs: Mapped[List["ComplaintAuditLog"]] = relationship(
         "ComplaintAuditLog", back_populates="complaint", cascade="all, delete-orphan"

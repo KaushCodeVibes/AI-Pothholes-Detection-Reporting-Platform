@@ -4,6 +4,7 @@ AI Pothole Detection & Government Escalation Platform — Phase 6
 """
 import json
 import logging
+from pathlib import Path
 from typing import List, Optional, Tuple, Dict, Any
 
 from src.api.exceptions import (
@@ -50,13 +51,35 @@ class PipelineService:
     # --- Videos ---
     def get_videos_page(self, limit: int = 50, offset: int = 0) -> Tuple[List[VideoSummary], int]:
         videos, total = self.repo.list_videos(limit=limit, offset=offset)
-        items = [VideoSummary.model_validate(v) for v in videos]
+        items = []
+        for v in videos:
+            annotated_file = Path("data/processed/annotated") / f"{v.video_id}_annotated.mp4"
+            has_ann = (v.annotated_video_path and Path(v.annotated_video_path).is_file()) or annotated_file.is_file()
+            summary = VideoSummary(
+                video_id=v.video_id,
+                file_name=v.file_name,
+                file_size_bytes=v.file_size_bytes,
+                width=v.width,
+                height=v.height,
+                fps=v.fps,
+                total_frames=v.total_frames,
+                duration_sec=v.duration_sec,
+                fourcc=v.fourcc,
+                location_id=v.location_id,
+                annotated_video_path=str(annotated_file) if has_ann else None,
+                has_annotated_video=bool(has_ann),
+                created_at=v.created_at,
+            )
+            items.append(summary)
         return items, total
 
     def get_video_detail(self, video_id: str) -> VideoDetail:
         video = self.repo.get_video_by_id(video_id)
         if not video:
             raise VideoNotFoundError(f"Video '{video_id}' not found.")
+
+        annotated_file = Path("data/processed/annotated") / f"{video.video_id}_annotated.mp4"
+        has_ann = (video.annotated_video_path and Path(video.annotated_video_path).is_file()) or annotated_file.is_file()
 
         counts = self.repo.get_video_counts(video.id)
         return VideoDetail(
@@ -69,6 +92,9 @@ class PipelineService:
             total_frames=video.total_frames,
             duration_sec=video.duration_sec,
             fourcc=video.fourcc,
+            location_id=video.location_id,
+            annotated_video_path=str(annotated_file) if has_ann else None,
+            has_annotated_video=bool(has_ann),
             created_at=video.created_at,
             storage_key=video.file_path,
             frame_count=counts["frame_count"],

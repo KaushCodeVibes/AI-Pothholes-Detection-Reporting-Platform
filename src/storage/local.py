@@ -39,7 +39,11 @@ class LocalFilesystemStorage(BaseObjectStorage):
         if not key or not key.strip():
             raise StorageSecurityError("Storage key cannot be empty.")
 
-        # Reject absolute paths or explicit root references
+        # If key is an existing local file on the filesystem, permit direct read access
+        if Path(key).is_file():
+            return Path(key).resolve()
+
+        # Reject absolute paths or explicit root references for non-existent paths
         if key.startswith("/") or key.startswith("\\") or Path(key).is_absolute():
             raise StorageSecurityError(f"Absolute paths not permitted in storage keys: {key}")
 

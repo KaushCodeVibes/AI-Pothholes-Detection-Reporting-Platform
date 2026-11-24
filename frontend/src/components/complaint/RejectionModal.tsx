@@ -78,15 +78,15 @@ export const RejectionModal: React.FC<RejectionModalProps> = ({
       }
     >
       <div className="space-y-4 text-xs">
-        <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 text-rose-950 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+        <div className="bg-rose-950/40 border border-rose-500/30 rounded-xl p-3.5 text-rose-200 flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
           <p className="text-[11px] leading-relaxed">
             Rejection is an administrative decision recorded permanently in the complaint audit trail. A valid, documented reason is mandatory.
           </p>
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-800 mb-1">
+          <label className="block font-semibold text-purple-200 mb-1.5">
             Rejecting Authority Identity *
           </label>
           <input
@@ -94,12 +94,12 @@ export const RejectionModal: React.FC<RejectionModalProps> = ({
             value={rejectedBy}
             onChange={(e) => setRejectedBy(e.target.value)}
             placeholder="e.g. Supervisor Patil"
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-rose-500"
+            className="w-full bg-[#121021] border border-purple-500/25 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
           />
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-800 mb-1">
+          <label className="block font-semibold text-purple-200 mb-1.5">
             Mandatory Rejection Justification *
           </label>
           <textarea
@@ -107,12 +107,12 @@ export const RejectionModal: React.FC<RejectionModalProps> = ({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="e.g. Surface artifact was determined to be a manhole shadow, not a structural road cavity."
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-rose-500"
+            className="w-full bg-[#121021] border border-purple-500/25 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
           />
         </div>
 
         {errorMessage && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 text-xs">
+          <div className="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl text-rose-200 text-xs">
             {errorMessage}
           </div>
         )}

@@ -12,6 +12,9 @@ from .duplicates import router as duplicates_router
 from .jobs import router as jobs_router
 from .complaints import router as complaints_router
 from .escalations import router as escalations_router
+from .locations import router as locations_router
+from .operators import router as operators_router
+from .database import router as database_router
 
 __all__ = [
     "health_router",
@@ -24,4 +27,7 @@ __all__ = [
     "jobs_router",
     "complaints_router",
     "escalations_router",
+    "locations_router",
+    "operators_router",
+    "database_router",
 ]

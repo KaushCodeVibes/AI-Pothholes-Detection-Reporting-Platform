@@ -117,3 +117,42 @@ data/processed/frames/*
 !data/processed/detections/
 !data/processed/tracks/
 !data/processed/deduplication/
+
+# --- Media, Video Storage & Artifacts ---
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+data/storage/
+data/processed/annotated/
+data/processed/previews/
+!data/processed/annotated/.gitkeep
+!data/storage/.gitkeep
+
+# Exclude runtime dynamic detections and tracks from user-uploaded videos
+data/processed/detections/Video*
+data/processed/detections/video*
+data/processed/tracks/Video*
+data/processed/tracks/video*
+
+# --- Phase 2 Standalone Training Repo / Experiments ---
+AI-Pothole-Detection-Platform-Phase2-Training/
+
+# --- Node / Frontend Artifacts ---
+node_modules/
+*/node_modules/
+dist/
+frontend/dist/
+
+# --- Logs & Caches ---
+logs/
+*.log
+*.log.*
+
+# --- Temporary & Scratch Files ---
+*.tmp
+*.temp
+tmp/
+temp/
+

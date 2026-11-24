@@ -18,7 +18,7 @@ class APISettings:
     DEBUG: bool = os.environ.get("DEBUG", "false").lower() in ("true", "1", "yes")
 
     # CORS origins
-    cors_env = os.environ.get("CORS_ORIGINS", "*")
+    cors_env = os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173")
     CORS_ORIGINS: List[str] = [orig.strip() for orig in cors_env.split(",") if orig.strip()]
 
     # Video Upload Constraints

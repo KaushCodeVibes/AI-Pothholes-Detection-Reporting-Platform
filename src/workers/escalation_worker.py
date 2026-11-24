@@ -24,11 +24,34 @@ VERIFIED_ESCALATION_HIERARCHY: Dict[str, List[Dict[str, str]]] = {
 }
 
 
-def resolve_senior_officer(jurisdiction: Optional[str], current_level: int) -> Optional[Dict[str, str]]:
+def resolve_senior_officer(
+    jurisdiction: Optional[str],
+    current_level: int,
+    session=None,
+) -> Optional[Dict[str, str]]:
     """
     Safely resolve the next authorized officer in the administrative escalation chain.
-    Returns None if jurisdiction or senior officer is unverified (never invent credentials).
+    First checks database for designated Senior Operator; falls back to verified hierarchy.
     """
+    if session:
+        try:
+            from src.database.models import Operator
+            senior_op = session.query(Operator).filter(
+                Operator.is_senior == True,
+                Operator.is_active == True,
+            ).first()
+            if senior_op:
+                return {
+                    "level": current_level + 1,
+                    "id": senior_op.operator_id,
+                    "name": senior_op.name,
+                    "email": senior_op.email,
+                    "phone": senior_op.phone or "",
+                    "designation": senior_op.designation,
+                }
+        except Exception as e:
+            logger.warning(f"Error resolving senior operator from database: {e}")
+
     if not jurisdiction or jurisdiction not in VERIFIED_ESCALATION_HIERARCHY:
         return None
 
@@ -72,7 +95,9 @@ def run_escalation_check(
                 continue
 
             target_level = complaint.current_escalation_level + 1
-            senior_officer = resolve_senior_officer(complaint.jurisdiction, complaint.current_escalation_level)
+            senior_officer = resolve_senior_officer(
+                complaint.jurisdiction, complaint.current_escalation_level, session=session
+            )
 
             if senior_officer:
                 # Dispatch notification to verified senior officer

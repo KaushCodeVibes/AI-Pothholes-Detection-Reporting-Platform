@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from src.database.config import init_database
 from src.api.config import settings
 from src.api.exceptions import (
     APIException,
@@ -27,6 +28,9 @@ from src.api.routers import (
     jobs_router,
     complaints_router,
     escalations_router,
+    locations_router,
+    operators_router,
+    database_router,
 )
 
 # Configure logging
@@ -41,6 +45,11 @@ def create_app() -> FastAPI:
     """
     Application factory constructing configured FastAPI instance.
     """
+    try:
+        init_database()
+    except Exception as e:
+        logger.warning(f"Database initialization warning: {e}")
+
     app = FastAPI(
         title=settings.PROJECT_NAME,
         version=settings.API_VERSION,
@@ -60,6 +69,7 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.CORS_ORIGINS,
+        allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -71,11 +81,12 @@ def create_app() -> FastAPI:
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(Exception, unhandled_exception_handler)
 
-    # Mount Health Routes (Root level /health/live, /health/ready)
+    # Mount Health Routes (Root level /health/live, /health/ready, /health/model)
     app.include_router(health_router)
 
     # Mount Versioned API Routes (/api/v1/...)
     api_v1_prefix = settings.API_V1_STR
+    app.include_router(health_router, prefix=api_v1_prefix)
     app.include_router(videos_router, prefix=api_v1_prefix)
     app.include_router(frames_router, prefix=api_v1_prefix)
     app.include_router(detections_router, prefix=api_v1_prefix)
@@ -85,6 +96,9 @@ def create_app() -> FastAPI:
     app.include_router(jobs_router, prefix=api_v1_prefix)
     app.include_router(complaints_router, prefix=api_v1_prefix)
     app.include_router(escalations_router, prefix=api_v1_prefix)
+    app.include_router(locations_router, prefix=api_v1_prefix)
+    app.include_router(operators_router, prefix=api_v1_prefix)
+    app.include_router(database_router, prefix=api_v1_prefix)
 
     logger.info("FastAPI application initialized successfully.")
     return app

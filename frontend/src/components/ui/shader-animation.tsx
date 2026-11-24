@@ -19,13 +19,12 @@ const fragmentShader = `
   uniform vec2 u_resolution;
   varying vec2 vUv;
 
-  // RoadDefect OS Signature Palette
-  // Deep Navy: #081522, Teal: #0F9D8A, Bright Cyan: #22D3EE, Teal Glow: #5EEAD4
-  const vec3 c_navy = vec3(0.031, 0.082, 0.133);
-  const vec3 c_dark_surf = vec3(0.059, 0.114, 0.176);
-  const vec3 c_primary_teal = vec3(0.059, 0.616, 0.541);
-  const vec3 c_cyan = vec3(0.133, 0.827, 0.933);
-  const vec3 c_bright_teal = vec3(0.369, 0.918, 0.831);
+  // RoadDefect OS Signature Black & Purple Neon Palette
+  const vec3 c_base = vec3(0.027, 0.027, 0.043);       // #07070b
+  const vec3 c_dark_surf = vec3(0.051, 0.047, 0.086);   // #0d0c16
+  const vec3 c_primary_purple = vec3(0.576, 0.2, 0.918); // #9333ea
+  const vec3 c_neon_purple = vec3(0.658, 0.333, 0.968); // #a855f7
+  const vec3 c_bright_violet = vec3(0.753, 0.518, 0.988); // #c084fc
 
   // Smooth pseudo-noise wave function
   float wave(vec2 p, float speed, float freq) {
@@ -42,7 +41,7 @@ const fragmentShader = `
     float w3 = sin(p.y * 6.0 + p.x * 2.0 + u_time * 0.4 + w2 * 0.5);
 
     // Highway perspective scan line effect
-    float scanline = sin(st.y * 180.0 + u_time * 2.0) * 0.02;
+    float scanline = sin(st.y * 180.0 + u_time * 2.0) * 0.015;
 
     // Road corridor perspective depth glow
     float depthGlow = smoothstep(1.2, 0.0, length(p * vec2(1.2, 0.8)));
@@ -52,9 +51,9 @@ const fragmentShader = `
     contour = smoothstep(0.85, 0.98, contour);
 
     // Color gradient mixing
-    vec3 baseColor = mix(c_navy, c_dark_surf, st.y * 0.8 + 0.2);
-    vec3 waveColor = mix(c_primary_teal, c_cyan, w1 * 0.5 + 0.5);
-    vec3 glowColor = mix(c_cyan, c_bright_teal, w2 * 0.5 + 0.5);
+    vec3 baseColor = mix(c_base, c_dark_surf, st.y * 0.8 + 0.2);
+    vec3 waveColor = mix(c_primary_purple, c_neon_purple, w1 * 0.5 + 0.5);
+    vec3 glowColor = mix(c_neon_purple, c_bright_violet, w2 * 0.5 + 0.5);
 
     vec3 finalColor = baseColor;
     finalColor += waveColor * (w2 * 0.28 + 0.15) * depthGlow;
@@ -71,7 +70,7 @@ const fragmentShader = `
 
 export const ShaderAnimation: React.FC<ShaderAnimationProps> = ({
   className = '',
-  opacity = 0.85,
+  opacity = 0.5,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hasWebGL, setHasWebGL] = useState<boolean>(true);
@@ -80,152 +79,94 @@ export const ShaderAnimation: React.FC<ShaderAnimationProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
-    // Check prefers-reduced-motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // WebGL capability check
-    let renderer: THREE.WebGLRenderer | null = null;
-    let scene: THREE.Scene | null = null;
-    let camera: THREE.OrthographicCamera | null = null;
-    let material: THREE.ShaderMaterial | null = null;
-    let geometry: THREE.PlaneGeometry | null = null;
-    let animationFrameId: number | null = null;
-    let isVisible = true;
+    let renderer: THREE.WebGLRenderer;
+    let geometry: THREE.PlaneGeometry;
+    let material: THREE.ShaderMaterial;
+    let animationFrameId: number;
+    let handleResize: () => void;
 
     try {
-      scene = new THREE.Scene();
-      camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
       const width = container.clientWidth || window.innerWidth;
       const height = container.clientHeight || window.innerHeight;
 
-      renderer = new THREE.WebGLRenderer({
-        antialias: false,
-        powerPreference: 'high-performance',
-        alpha: true,
-      });
-
-      // Clamp pixel ratio to prevent GPU overload on 4K / retina screens
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.setSize(width, height);
-      renderer.setClearColor(0x081522, 1);
-
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       container.appendChild(renderer.domElement);
 
+      const uniforms = {
+        u_time: { value: 0.0 },
+        u_resolution: { value: new THREE.Vector2(width, height) },
+      };
+
+      geometry = new THREE.PlaneGeometry(2, 2);
       material = new THREE.ShaderMaterial({
         vertexShader,
         fragmentShader,
-        uniforms: {
-          u_time: { value: 0.0 },
-          u_resolution: { value: new THREE.Vector2(width, height) },
-        },
+        uniforms,
         depthWrite: false,
         depthTest: false,
       });
 
-      geometry = new THREE.PlaneGeometry(2, 2);
       const mesh = new THREE.Mesh(geometry, material);
       scene.add(mesh);
 
-      // Render loop
-      let lastTime = performance.now();
-      let elapsedTime = 0;
+      const clock = new THREE.Clock();
 
-      const render = (now: number) => {
-        if (!isVisible || !renderer || !material) return;
-
-        const delta = Math.min((now - lastTime) / 1000, 0.1);
-        lastTime = now;
-
-        if (!prefersReducedMotion) {
-          elapsedTime += delta;
-          material.uniforms.u_time.value = elapsedTime;
-        }
-
-        renderer.render(scene!, camera!);
-
-        if (!prefersReducedMotion) {
-          animationFrameId = requestAnimationFrame(render);
-        }
+      const animate = () => {
+        animationFrameId = requestAnimationFrame(animate);
+        uniforms.u_time.value = clock.getElapsedTime() * 0.7;
+        renderer.render(scene, camera);
       };
 
-      // Initial render
-      renderer.render(scene, camera);
-      if (!prefersReducedMotion) {
-        animationFrameId = requestAnimationFrame(render);
-      }
+      animate();
 
-      // Handle Resize
-      const handleResize = () => {
-        if (!container || !renderer || !material) return;
-        const newWidth = container.clientWidth;
-        const newHeight = container.clientHeight;
-        renderer.setSize(newWidth, newHeight);
-        material.uniforms.u_resolution.value.set(newWidth, newHeight);
-        renderer.render(scene!, camera!);
+      handleResize = () => {
+        if (!container) return;
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+        renderer.setSize(w, h);
+        uniforms.u_resolution.value.set(w, h);
       };
 
       window.addEventListener('resize', handleResize);
-
-      // Visibility optimization using IntersectionObserver
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            isVisible = entry.isIntersecting;
-            if (isVisible && !prefersReducedMotion && !animationFrameId) {
-              lastTime = performance.now();
-              animationFrameId = requestAnimationFrame(render);
-            } else if (!isVisible && animationFrameId) {
-              cancelAnimationFrame(animationFrameId);
-              animationFrameId = null;
-            }
-          });
-        },
-        { threshold: 0.05 }
-      );
-
-      observer.observe(container);
-
-      // Cleanup function
-      return () => {
-        observer.disconnect();
-        window.removeEventListener('resize', handleResize);
-
-        if (animationFrameId !== null) {
-          cancelAnimationFrame(animationFrameId);
-        }
-
-        if (renderer) {
-          renderer.dispose();
-          renderer.forceContextLoss();
-          if (renderer.domElement && renderer.domElement.parentNode) {
-            renderer.domElement.parentNode.removeChild(renderer.domElement);
-          }
-        }
-
-        if (geometry) geometry.dispose();
-        if (material) material.dispose();
-        if (scene) scene.clear();
-      };
     } catch (err) {
-      console.warn('WebGL initialization failed, falling back to CSS gradient:', err);
+      console.warn('[RoadDefect OS] WebGL shader unavailable, using CSS fallback:', err);
       setHasWebGL(false);
       return;
     }
+
+    return () => {
+      if (handleResize) window.removeEventListener('resize', handleResize);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      if (renderer) {
+        if (renderer.domElement && container.contains(renderer.domElement)) {
+          container.removeChild(renderer.domElement);
+        }
+        renderer.dispose();
+      }
+      if (geometry) geometry.dispose();
+      if (material) material.dispose();
+    };
   }, []);
+
+  if (!hasWebGL) {
+    return (
+      <div 
+        className={`absolute inset-0 bg-gradient-to-b from-[#0e0d1d] to-[#07070b] pointer-events-none ${className}`}
+        style={{ opacity }}
+      />
+    );
+  }
 
   return (
     <div
       ref={containerRef}
-      className={`absolute inset-0 overflow-hidden pointer-events-none ${className}`}
+      className={`absolute inset-0 pointer-events-none overflow-hidden ${className}`}
       style={{ opacity }}
-      aria-hidden="true"
-    >
-      {!hasWebGL && (
-        <div className="absolute inset-0 bg-radial-[at_50%_40%] from-teal-900/30 via-[#081522] to-[#040B11]" />
-      )}
-    </div>
+    />
   );
 };
-
-export default ShaderAnimation;

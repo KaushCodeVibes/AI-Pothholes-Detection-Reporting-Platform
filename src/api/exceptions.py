@@ -73,6 +73,11 @@ class ConflictError(APIException):
     error_code = "RESOURCE_CONFLICT"
 
 
+class BadRequestError(APIException):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "BAD_REQUEST"
+
+
 class StorageError(APIException):
     status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
     error_code = "STORAGE_ERROR"

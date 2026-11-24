@@ -23,10 +23,10 @@ class WorkerSettings:
     TASK_TIME_LIMIT: int = int(os.environ.get("TASK_TIME_LIMIT", 1800))  # 30 minutes
     TASK_SOFT_TIME_LIMIT: int = int(os.environ.get("TASK_SOFT_TIME_LIMIT", 1500))  # 25 minutes
 
-    # YOLO weights and operating thresholds from Phase 2
+    # YOLO weights and operating thresholds - optimized for maximum pothole recall
     YOLO_WEIGHTS_PATH: Path = Path(os.environ.get("YOLO_WEIGHTS_PATH", PROJECT_ROOT / "weights" / "best.pt"))
-    YOLO_CONF_THRESHOLD: float = float(os.environ.get("YOLO_CONF_THRESHOLD", 0.70))
-    YOLO_IOU_THRESHOLD: float = float(os.environ.get("YOLO_IOU_THRESHOLD", 0.60))
+    YOLO_CONF_THRESHOLD: float = float(os.environ.get("YOLO_CONF_THRESHOLD", 0.25))
+    YOLO_IOU_THRESHOLD: float = float(os.environ.get("YOLO_IOU_THRESHOLD", 0.45))
     YOLO_DEVICE: str = os.environ.get("YOLO_DEVICE", "cpu")
 
     # Escalation deadline default (24 hours)

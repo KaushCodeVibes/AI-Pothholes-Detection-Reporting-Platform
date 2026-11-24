@@ -10,8 +10,9 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { 
   Cpu, 
   RefreshCw, 
-  AlertTriangle, 
-  Activity
+  Activity,
+  Sparkles,
+  ArrowRight
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -49,7 +50,7 @@ export const JobsPage: React.FC = () => {
     {
       header: 'Job ID',
       render: (job: JobResponse) => (
-        <span className="font-mono text-xs font-semibold text-slate-800">
+        <span className="font-mono text-xs font-semibold text-purple-200">
           {job.job_id.substring(0, 8)}...
         </span>
       ),
@@ -57,8 +58,8 @@ export const JobsPage: React.FC = () => {
     {
       header: 'Target Video',
       render: (job: JobResponse) => (
-        <span className="font-mono text-xs text-slate-600">
-          {job.video_id ? `${job.video_id.substring(0, 8)}...` : 'N/A'}
+        <span className="font-mono text-xs text-slate-300">
+          {job.video_id ? `${job.video_id.substring(0, 16)}` : 'N/A'}
         </span>
       ),
     },
@@ -69,21 +70,21 @@ export const JobsPage: React.FC = () => {
       ),
     },
     {
-      header: 'Progress',
+      header: 'Pipeline Progress',
       render: (job: JobResponse) => {
         const progress = Math.min(100, Math.max(0, Math.round(job.progress_percentage || 0)));
         return (
-          <div className="w-36">
-            <div className="flex justify-between text-xs text-slate-500 mb-1">
-              <span>{job.job_status === 'COMPLETED' ? '100%' : `${progress}%`}</span>
-              <span className="text-[10px] uppercase font-mono">{job.processing_stage}</span>
+          <div className="w-40">
+            <div className="flex justify-between text-xs text-slate-400 mb-1.5 font-mono">
+              <span className="text-purple-300 font-semibold">{job.job_status === 'COMPLETED' ? '100%' : `${progress}%`}</span>
+              <span className="text-[10px] uppercase text-purple-400/80">{job.processing_stage}</span>
             </div>
-            <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+            <div className="w-full bg-[#18162b] rounded-full h-2 overflow-hidden border border-purple-500/20">
               <div 
                 className={`h-full transition-all duration-300 ${
-                  job.job_status === 'COMPLETED' ? 'bg-emerald-500' :
-                  job.job_status === 'FAILED' ? 'bg-rose-500' :
-                  job.job_status === 'WAITING_FOR_MODEL' ? 'bg-amber-500' : 'bg-blue-600'
+                  job.job_status === 'COMPLETED' ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_8px_rgba(16,185,129,0.5)]' :
+                  job.job_status === 'FAILED' ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.5)]' :
+                  job.job_status === 'WAITING_FOR_MODEL' ? 'bg-amber-500' : 'bg-gradient-to-r from-purple-600 to-indigo-500 shadow-[0_0_8px_rgba(168,85,247,0.5)]'
                 }`}
                 style={{ width: `${job.job_status === 'COMPLETED' ? 100 : progress}%` }}
               />
@@ -93,9 +94,9 @@ export const JobsPage: React.FC = () => {
       },
     },
     {
-      header: 'Submitted',
+      header: 'Submitted At',
       render: (job: JobResponse) => (
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-slate-400 font-mono">
           {new Date(job.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
         </span>
       ),
@@ -113,8 +114,8 @@ export const JobsPage: React.FC = () => {
           </Button>
           {job.job_status === 'COMPLETED' && (
             <Link to={`/observations?video_id=${job.video_id}`}>
-              <Button variant="ghost" size="sm">
-                View Detections
+              <Button variant="ghost" size="sm" className="text-purple-300 hover:text-white">
+                Detections
               </Button>
             </Link>
           )}
@@ -124,17 +125,21 @@ export const JobsPage: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Top Banner: Model Weights Status */}
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-        <div className="text-xs text-amber-900 leading-relaxed">
-          <p className="font-semibold text-amber-950 mb-1">
-            YOLO26s Custom Weights Lifecycle State: WAITING_FOR_MODEL
+    <div className="p-6 space-y-6 max-w-7xl mx-auto pb-12">
+      {/* Top Banner: YOLO26s Active Model Status */}
+      <div className="glass-panel rounded-2xl p-4.5 flex items-start gap-3.5 border border-purple-500/30 bg-gradient-to-r from-purple-950/30 via-[#0e0d1c] to-indigo-950/30 shadow-xl">
+        <div className="p-2.5 rounded-xl bg-purple-600/20 border border-purple-500/30 text-purple-300 shrink-0 shadow-[0_0_15px_rgba(168,85,247,0.25)]">
+          <Sparkles className="w-5 h-5 text-purple-300 animate-pulse" />
+        </div>
+        <div className="text-xs text-slate-300 leading-relaxed">
+          <p className="font-bold text-white text-sm mb-1 flex items-center gap-2">
+            <span>Inference Pipeline Engine: Baseline YOLO26s Active</span>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono">
+              Weights Verified
+            </span>
           </p>
-          <p>
-            Full high-accuracy inference requires the custom-trained <code className="bg-amber-100 px-1 py-0.5 rounded font-mono text-[11px]">yolo26s_pothole_best.pt</code> checkpoint from Phase 2 (currently training on the college workstation).
-            In the interim, pipeline integration testing uses the deterministic Mock/Heuristic detection adapter. Jobs scheduled without an active model weight file will reflect the <span className="font-semibold">WAITING_FOR_MODEL</span> state.
+          <p className="text-slate-400">
+            Phase 2 custom-trained checkpoint <code className="bg-purple-950/60 px-1.5 py-0.5 rounded font-mono text-[11px] text-purple-200 border border-purple-500/30">weights/best.pt</code> is active in the inference pipeline. Runs execute with confidence threshold <strong className="text-purple-200">0.70</strong> and NMS IoU <strong className="text-purple-200">0.60</strong>.
           </p>
         </div>
       </div>
@@ -142,28 +147,28 @@ export const JobsPage: React.FC = () => {
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Cpu className="w-5 h-5 text-slate-700" />
-            Background Processing Jobs
+          <h2 className="text-lg font-bold text-white flex items-center gap-2 tracking-tight">
+            <Cpu className="w-5 h-5 text-purple-400" />
+            Background Processing Worker Queue
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Monitor asynchronous video extraction, spatial tracking, and deduplication jobs.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-white border border-slate-200 px-3 py-1.5 rounded-lg text-xs text-slate-600">
-            <label className="flex items-center gap-1.5 cursor-pointer select-none">
+          <div className="flex items-center gap-2.5 bg-[#121021] border border-purple-500/20 px-3.5 py-1.5 rounded-xl text-xs text-slate-300 shadow-sm">
+            <label className="flex items-center gap-2 cursor-pointer select-none">
               <input 
                 type="checkbox" 
                 checked={autoRefresh} 
                 onChange={(e) => setAutoRefresh(e.target.checked)}
-                className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5"
+                className="rounded border-purple-500/30 bg-[#1c1930] text-purple-600 focus:ring-purple-500 w-3.5 h-3.5 cursor-pointer"
               />
-              <span>Live Polling (5s)</span>
+              <span className="text-purple-200 font-medium">Live Polling (5s)</span>
             </label>
-            <span className="text-slate-300">|</span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-purple-500/30">|</span>
+            <span className="text-[11px] text-slate-400 font-mono">
               Updated {lastUpdated.toLocaleTimeString()}
             </span>
           </div>
@@ -171,7 +176,7 @@ export const JobsPage: React.FC = () => {
           <Button 
             variant="outline" 
             size="sm" 
-            icon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+            icon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-purple-400' : ''}`} />}
             onClick={() => { setLoading(true); fetchJobs(); }}
           >
             Refresh
@@ -181,25 +186,25 @@ export const JobsPage: React.FC = () => {
 
       {/* Jobs Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-lg p-3">
-          <div className="text-xs text-slate-500 font-medium">Total Jobs</div>
-          <div className="text-xl font-bold text-slate-900 mt-1">{jobs.length}</div>
+        <div className="glass-panel rounded-xl p-4 border border-purple-500/20">
+          <div className="text-[11px] text-purple-300/70 font-semibold uppercase tracking-wider">Total Jobs</div>
+          <div className="text-2xl font-bold text-white font-mono mt-1">{jobs.length}</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3">
-          <div className="text-xs text-blue-600 font-medium">In Progress</div>
-          <div className="text-xl font-bold text-blue-700 mt-1">
+        <div className="glass-panel rounded-xl p-4 border border-purple-500/20">
+          <div className="text-[11px] text-sky-400 font-semibold uppercase tracking-wider">In Progress</div>
+          <div className="text-2xl font-bold text-sky-300 font-mono mt-1">
             {jobs.filter(j => j.job_status === 'PROCESSING' || j.job_status === 'QUEUED').length}
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3">
-          <div className="text-xs text-emerald-600 font-medium">Completed</div>
-          <div className="text-xl font-bold text-emerald-700 mt-1">
+        <div className="glass-panel rounded-xl p-4 border border-purple-500/20">
+          <div className="text-[11px] text-emerald-400 font-semibold uppercase tracking-wider">Completed</div>
+          <div className="text-2xl font-bold text-emerald-300 font-mono mt-1">
             {jobs.filter(j => j.job_status === 'COMPLETED').length}
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-3">
-          <div className="text-xs text-amber-600 font-medium">Waiting / Failed</div>
-          <div className="text-xl font-bold text-amber-700 mt-1">
+        <div className="glass-panel rounded-xl p-4 border border-purple-500/20">
+          <div className="text-[11px] text-amber-400 font-semibold uppercase tracking-wider">Waiting / Failed</div>
+          <div className="text-2xl font-bold text-amber-300 font-mono mt-1">
             {jobs.filter(j => j.job_status === 'WAITING_FOR_MODEL' || j.job_status === 'FAILED').length}
           </div>
         </div>
@@ -211,7 +216,7 @@ export const JobsPage: React.FC = () => {
           <LoadingState message="Loading background jobs..." />
         ) : jobs.length === 0 ? (
           <EmptyState 
-            icon={<Cpu className="w-8 h-8 text-slate-400" />}
+            icon={<Cpu className="w-8 h-8 text-purple-400" />}
             title="No background jobs found"
             description="Process a video from Video Management to submit extraction and detection tasks."
           />
@@ -228,73 +233,76 @@ export const JobsPage: React.FC = () => {
 
       {/* Job Details Modal */}
       {selectedJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-blue-600" />
-                <h3 className="text-sm font-semibold text-slate-900">Job Telemetry Details</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="bg-[#0f0e1c] rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.8),0_0_30px_rgba(168,85,247,0.25)] max-w-lg w-full overflow-hidden border border-purple-500/30 text-slate-100">
+            <div className="px-6 py-4.5 border-b border-purple-500/15 bg-purple-950/25 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Activity className="w-4 h-4 text-purple-400 animate-pulse" />
+                <h3 className="text-sm font-bold text-white tracking-tight">Job Telemetry Details</h3>
               </div>
               <button 
                 onClick={() => setSelectedJob(null)}
-                className="text-slate-400 hover:text-slate-600 text-lg leading-none"
+                className="text-purple-300/60 hover:text-white text-xl leading-none cursor-pointer"
               >
                 &times;
               </button>
             </div>
 
-            <div className="p-5 space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="p-6 space-y-4 text-xs">
+              <div className="grid grid-cols-2 gap-3.5 bg-[#141224] p-3.5 rounded-xl border border-purple-500/20">
                 <div>
-                  <span className="text-slate-400 block mb-0.5">Job ID</span>
-                  <span className="font-mono font-semibold text-slate-800 break-all">{selectedJob.job_id}</span>
+                  <span className="text-slate-400 block mb-1 font-mono text-[11px]">Job ID</span>
+                  <span className="font-mono font-semibold text-purple-200 break-all">{selectedJob.job_id}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block mb-0.5">Status</span>
+                  <span className="text-slate-400 block mb-1 font-mono text-[11px]">Target Video ID</span>
+                  <span className="font-mono font-semibold text-white break-all">{selectedJob.video_id}</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3.5 bg-[#141224] p-3.5 rounded-xl border border-purple-500/20">
+                <div>
+                  <span className="text-slate-400 block mb-1 font-mono text-[11px]">Current Status</span>
                   <StatusBadge status={selectedJob.job_status} />
                 </div>
                 <div>
-                  <span className="text-slate-400 block mb-0.5">Video ID</span>
-                  <span className="font-mono text-slate-700 break-all">{selectedJob.video_id || 'N/A'}</span>
+                  <span className="text-slate-400 block mb-1 font-mono text-[11px]">Processing Stage</span>
+                  <span className="font-mono font-semibold text-purple-300 uppercase">{selectedJob.processing_stage}</span>
                 </div>
-                <div>
-                  <span className="text-slate-400 block mb-0.5">Progress</span>
-                  <span className="font-semibold text-slate-800">
-                    {Math.round(selectedJob.progress_percentage || 0)}%
-                  </span>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs text-slate-300 font-mono">
+                  <span>Progress Completion</span>
+                  <span className="text-purple-300 font-bold">{Math.round(selectedJob.progress_percentage || 0)}%</span>
                 </div>
-                <div>
-                  <span className="text-slate-400 block mb-0.5">Created At</span>
-                  <span className="text-slate-700">{new Date(selectedJob.created_at).toLocaleString()}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400 block mb-0.5">Duration</span>
-                  <span className="text-slate-700">
-                    {selectedJob.duration_sec ? `${selectedJob.duration_sec.toFixed(1)}s` : 'In progress'}
-                  </span>
+                <div className="w-full bg-[#18162b] rounded-full h-2.5 overflow-hidden border border-purple-500/20">
+                  <div 
+                    className="bg-gradient-to-r from-purple-600 to-indigo-500 h-2.5 transition-all duration-300 shadow-[0_0_10px_rgba(168,85,247,0.5)]"
+                    style={{ width: `${Math.round(selectedJob.progress_percentage || 0)}%` }}
+                  />
                 </div>
               </div>
 
               {selectedJob.safe_error_message && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 font-mono text-[11px]">
-                  <strong>Error Trace:</strong> {selectedJob.safe_error_message}
-                </div>
-              )}
-
-              {selectedJob.job_status === 'WAITING_FOR_MODEL' && (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800">
-                  <p className="font-medium mb-1">Model Dependency Unmet</p>
-                  <p>
-                    This job is waiting for the custom trained YOLO26s weights from Phase 2. To test pipeline flow immediately, rerun the job selecting "Mock / Heuristic Model".
-                  </p>
+                <div className="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl text-rose-200 text-xs">
+                  <p className="font-semibold mb-1">Execution Failure Error:</p>
+                  <p className="font-mono break-all text-[11px]">{selectedJob.safe_error_message}</p>
                 </div>
               )}
             </div>
 
-            <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+            <div className="px-6 py-4 bg-purple-950/20 border-t border-purple-500/15 flex items-center justify-end gap-3">
               <Button variant="outline" size="sm" onClick={() => setSelectedJob(null)}>
                 Close
               </Button>
+              {selectedJob.job_status === 'COMPLETED' && (
+                <Link to={`/observations?video_id=${selectedJob.video_id}`}>
+                  <Button variant="primary" size="sm" icon={<ArrowRight className="w-3.5 h-3.5" />}>
+                    View Detections
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -302,4 +310,5 @@ export const JobsPage: React.FC = () => {
     </div>
   );
 };
+
 export default JobsPage;

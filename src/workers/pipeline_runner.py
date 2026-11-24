@@ -9,6 +9,7 @@ from pathlib import Path
 import tempfile
 import time
 from typing import Dict, Any, Optional
+import cv2
 
 from src.database.config import get_session_factory
 from src.database.models import JobStatus, ProcessingStage
@@ -79,13 +80,20 @@ def run_video_processing_pipeline(
 
         try:
             # Stage 1: Retrieve video from storage
-            video_path = storage.get_local_path(video.file_path)
             temp_local_video = None
+            if Path(video.file_path).is_file():
+                video_path = Path(video.file_path)
+            else:
+                try:
+                    video_path = storage.get_local_path(video.file_path)
+                except Exception:
+                    video_path = None
 
             if not video_path or not video_path.is_file():
                 # Download stream to temporary local file for OpenCV processing
                 temp_file = tempfile.NamedTemporaryFile(suffix=Path(video.file_name).suffix, delete=False)
                 temp_local_video = Path(temp_file.name)
+                temp_file.close()
                 stream = storage.get_object_stream(video.file_path)
                 with open(temp_local_video, "wb") as f_out:
                     while True:
@@ -104,13 +112,22 @@ def run_video_processing_pipeline(
             )
             session.commit()
 
-            sampling_interval = params.get("sampling_interval_sec", worker_settings.SAMPLING_INTERVAL_SEC)
+            sampling_interval = params.get("sampling_interval_sec")
+            sampling_step = params.get("sampling_step_frames")
+            # High-recall default: dense sampling so small and brief potholes are never skipped
+            if sampling_interval is None and sampling_step is None:
+                if video.total_frames and video.total_frames <= 250:
+                    sampling_step = 1
+                else:
+                    sampling_step = 2
+
             frames_base_dir = worker_settings.PROCESSED_DATA_DIR / "frames"
             frames_base_dir.mkdir(parents=True, exist_ok=True)
 
             extractor = VideoFrameExtractor()
             extraction_cfg = ExtractionConfig(
-                sampling_interval_sec=sampling_interval,
+                sampling_interval_sec=sampling_interval if sampling_step is None else None,
+                sampling_step_frames=sampling_step,
                 output_format="jpg",
             )
             _, extracted_frames = extractor.extract_frames(
@@ -134,32 +151,31 @@ def run_video_processing_pipeline(
             synced_frame_records = []
 
             if gps_track_path and Path(gps_track_path).is_file():
-                gps_path = Path(gps_track_path)
-                if gps_path.suffix.lower() == ".gpx":
-                    track_pts = GPXGPSParser.parse_file(gps_path)
-                else:
-                    track_pts = CSVGPSParser.parse_file(gps_path)
-
-                synchronizer = GPSSynchronizer(track_points=track_pts)
-                sync_res = synchronizer.synchronize_frames(
-                    video_id=video_id,
-                    frames=extracted_frames,
-                    video_start_time=datetime.now(timezone.utc),
-                )
-                for f_obj in extracted_frames:
-                    f_dict = f_obj.to_dict()
-                    match_item = next((m for m in sync_res.matches if m.frame_id == f_obj.frame_id), None)
-                    if match_item:
-                        f_dict["gps_sync_status"] = match_item.status.value
-                        f_dict["latitude"] = match_item.latitude
-                        f_dict["longitude"] = match_item.longitude
-                        f_dict["altitude_m"] = match_item.altitude_m
-                        f_dict["speed_mps"] = match_item.speed_mps
-                        f_dict["heading_deg"] = match_item.heading_deg
-                        f_dict["gps_confidence_radius_m"] = match_item.confidence_radius_m
-                    else:
+                try:
+                    from src.gps.parsers import load_gps_track
+                    track_pts = load_gps_track(gps_track_path)
+                    video_start = track_pts[0].timestamp if track_pts else datetime.now(timezone.utc)
+                    synchronizer = GPSSynchronizer(gps_points=track_pts, video_start_time=video_start)
+                    for f_obj in extracted_frames:
+                        f_dict = f_obj.to_dict()
+                        match_item = synchronizer.synchronize_frame(f_obj.elapsed_time_sec)
+                        if match_item and match_item.sync_status.value != "NO_GPS_DATA":
+                            f_dict["gps_sync_status"] = match_item.sync_status.value
+                            f_dict["latitude"] = match_item.latitude
+                            f_dict["longitude"] = match_item.longitude
+                            f_dict["altitude_m"] = match_item.altitude_m
+                            f_dict["speed_mps"] = match_item.speed_mps
+                            f_dict["heading_deg"] = match_item.heading_deg
+                            f_dict["gps_confidence_radius_m"] = match_item.confidence_radius_m
+                        else:
+                            f_dict["gps_sync_status"] = match_item.sync_status.value if match_item else "NO_GPS_DATA"
+                        synced_frame_records.append(f_dict)
+                except Exception as gps_err:
+                    logger.warning("GPS track parsing/synchronization warning (fallback to NO_GPS_DATA): %s", gps_err)
+                    for f_obj in extracted_frames:
+                        f_dict = f_obj.to_dict()
                         f_dict["gps_sync_status"] = "NO_GPS_DATA"
-                    synced_frame_records.append(f_dict)
+                        synced_frame_records.append(f_dict)
             else:
                 for f_obj in extracted_frames:
                     f_dict = f_obj.to_dict()
@@ -233,10 +249,12 @@ def run_video_processing_pipeline(
                 )
                 load_images = False
             else:
+                conf_thresh = params.get("conf_threshold", worker_settings.YOLO_CONF_THRESHOLD)
+                iou_thresh = params.get("iou_threshold", worker_settings.YOLO_IOU_THRESHOLD)
                 detector = YOLODetectionAdapter(
                     weights_path=weights_path,
-                    conf_threshold=worker_settings.YOLO_CONF_THRESHOLD,
-                    iou_threshold=worker_settings.YOLO_IOU_THRESHOLD,
+                    conf_threshold=conf_thresh,
+                    iou_threshold=iou_thresh,
                     device=worker_settings.YOLO_DEVICE,
                 )
                 load_images = True
@@ -250,12 +268,55 @@ def run_video_processing_pipeline(
             )
             session.commit()
 
+            previews_dir = worker_settings.PROCESSED_DATA_DIR / "previews"
+            annotated_dir = worker_settings.PROCESSED_DATA_DIR / "annotated"
+            previews_dir.mkdir(parents=True, exist_ok=True)
+            annotated_dir.mkdir(parents=True, exist_ok=True)
+            annotated_video_path = annotated_dir / f"{video_id}_annotated.mp4"
+            preview_img_path = previews_dir / f"{job_id}_latest.jpg"
+
+            def on_frame_tracked(current_frame, total_frames, annotated_frame, current_dets, total_dets):
+                if annotated_frame is not None:
+                    try:
+                        cv2.imwrite(str(preview_img_path), annotated_frame)
+                    except Exception:
+                        pass
+                pct = 50.0 + (float(current_frame) / float(max(1, total_frames))) * 25.0
+                try:
+                    with factory() as sub_session:
+                        sub_repo = PotholeRepository(sub_session)
+                        latest_conf = float(max((d.confidence for d in current_dets), default=0.0)) if current_dets else None
+                        sub_repo.update_job_status(
+                            job_id_str=job_id,
+                            status=JobStatus.PROCESSING,
+                            stage=ProcessingStage.YOLO_INFERENCE,
+                            progress=round(pct, 1),
+                        )
+                        j = sub_repo.get_job_by_id(job_id)
+                        if j:
+                            existing_params = json.loads(j.parameters_json) if j.parameters_json else {}
+                            existing_params.update({
+                                "processed_frames": current_frame,
+                                "total_frames": total_frames,
+                                "detections_count": total_dets,
+                                "latest_confidence": round(latest_conf, 3) if latest_conf else None,
+                                "latest_label": "pothole" if latest_conf else None,
+                            })
+                            j.parameters_json = json.dumps(existing_params)
+                        sub_session.commit()
+                except Exception as sub_e:
+                    logger.warning("Telemetry update failed: %s", sub_e)
+
+            effective_fps = max(1.0, round(len(extracted_frames) / max(0.1, video.duration_sec) if video.duration_sec else (video.fps or 10.0), 2))
             tracker_pipeline = VideoTrackerPipeline(base_output_dir=worker_settings.PROCESSED_DATA_DIR)
             tracking_output = tracker_pipeline.process_video_sequence(
                 video_id=video_id,
                 detector=detector,
                 frames_metadata_path=frames_meta_file,
                 load_images=load_images,
+                progress_callback=on_frame_tracked,
+                output_annotated_video_path=annotated_video_path,
+                video_fps=round(effective_fps, 2),
             )
 
             # Stage 6: Spatial Candidate Deduplication (85%)
@@ -324,6 +385,40 @@ def run_video_processing_pipeline(
                     obs_rec = repo.get_observation_by_id(obs_id_str)
                     if obs_rec:
                         repo.add_observation_to_group(grp_entity.id, obs_rec.id)
+
+            # Record annotated video path if generated
+            if annotated_video_path.is_file():
+                video.annotated_video_path = str(annotated_video_path)
+
+            # Stage 8: Automated Complaint Generation & Escalation Dispatch
+            if observations and video.location_id:
+                try:
+                    logger.info(
+                        "Automatically generating complaints for %d observations in sector %s",
+                        len(observations), video.location_id
+                    )
+                    for obs in observations:
+                        obs_rec = repo.get_observation_by_id(obs.observation_id)
+                        if obs_rec:
+                            existing_cmp = repo.get_complaint_by_observation_db_id(obs_rec.id)
+                            if not existing_cmp:
+                                created_cmp = repo.create_complaint(
+                                    observation_id=obs.observation_id,
+                                    title=f"Pothole Detected in {video.location_id}",
+                                    description=f"Automated grievance created by YOLO26s dashcam survey (Confidence: {obs.max_confidence:.2f}).",
+                                    severity="HIGH" if obs.max_confidence >= 0.85 else "MEDIUM",
+                                    location_id=video.location_id,
+                                    actor="Auto-Governance Engine",
+                                )
+                                repo.approve_complaint(created_cmp.complaint_id, approved_by="Auto-Governance Supervisor")
+                                repo.submit_complaint(created_cmp.complaint_id, actor="Auto-Governance System", escalation_timeout_minutes=5)
+                                logger.info(
+                                    "Dispatched complaint %s to sector officer (5m demo timer active)",
+                                    created_cmp.complaint_id
+                                )
+                except Exception as comp_err:
+                    logger.warning("Automated complaint dispatch warning (non-fatal): %s", comp_err)
+            session.commit()
 
             duration = time.time() - start_time
             repo.update_job_status(

@@ -94,16 +94,16 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
     >
       <div className="space-y-4 text-xs">
         {/* Policy notice */}
-        <div className="bg-sky-50 border border-sky-200 rounded-lg p-3 text-sky-950 flex items-start gap-2">
-          <Shield className="w-4 h-4 text-sky-700 shrink-0 mt-0.5" />
-          <p className="text-[11px] leading-relaxed">
-            Human verification is mandatory before municipal submission. Authorizing transitions this draft to <strong>APPROVED</strong> and unlocks official dispatch to the designated municipal department.
+        <div className="bg-purple-950/30 border border-purple-500/25 rounded-xl p-3.5 text-purple-200 flex items-start gap-2.5">
+          <Shield className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
+          <p className="text-[11px] leading-relaxed text-purple-300/80">
+            Human verification is mandatory before municipal submission. Authorizing transitions this draft to <strong className="text-white">APPROVED</strong> and unlocks official dispatch to the designated municipal department.
           </p>
         </div>
 
         {/* Approver Name */}
         <div>
-          <label className="block font-semibold text-slate-800 mb-1">
+          <label className="block font-semibold text-purple-200 mb-1.5">
             Authorizing Reviewer / Administrator Identity *
           </label>
           <input
@@ -111,19 +111,19 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
             value={approvedBy}
             onChange={(e) => setApprovedBy(e.target.value)}
             placeholder="e.g. Administrator Sharma"
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full bg-[#121021] border border-purple-500/25 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
           />
         </div>
 
         {/* Jurisdiction */}
         <div>
-          <label className="block font-semibold text-slate-800 mb-1">
+          <label className="block font-semibold text-purple-200 mb-1.5">
             Administrative Jurisdiction
           </label>
           <select
             value={jurisdiction}
             onChange={(e) => handleJurisdictionChange(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+            className="w-full bg-[#121021] border border-purple-500/25 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 font-medium"
           >
             <option value="PUNE_MUNICIPAL_CORP">Pune Municipal Corporation (PMC - Verified Hierarchy)</option>
             <option value="PCMC_MUNICIPAL_CORP">Pimpri Chinchwad Municipal Corporation (PCMC)</option>
@@ -132,46 +132,46 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
         </div>
 
         {/* Designated Officer Info */}
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-2.5">
-          <h4 className="font-semibold text-slate-800 flex items-center gap-1.5 text-xs">
-            <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+        <div className="bg-[#141224] border border-purple-500/20 rounded-xl p-4 space-y-3">
+          <h4 className="font-semibold text-white flex items-center gap-2 text-xs">
+            <UserCheck className="w-3.5 h-3.5 text-purple-400" />
             Assigned First-Line Municipal Officer (Level 1)
           </h4>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] text-slate-500 mb-0.5">Officer ID</label>
+              <label className="block text-[11px] text-slate-400 mb-1 font-mono">Officer ID</label>
               <input
                 type="text"
                 value={officerId}
                 onChange={(e) => setOfficerId(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-xs text-slate-800"
+                className="w-full bg-[#0d0c18] border border-purple-500/25 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
               />
             </div>
             <div>
-              <label className="block text-[11px] text-slate-500 mb-0.5">Officer Title</label>
+              <label className="block text-[11px] text-slate-400 mb-1 font-mono">Officer Title</label>
               <input
                 type="text"
                 value={officerName}
                 onChange={(e) => setOfficerName(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-xs text-slate-800"
+                className="w-full bg-[#0d0c18] border border-purple-500/25 rounded-lg px-3 py-1.5 text-xs text-white"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] text-slate-500 mb-0.5">Official Dispatch Email</label>
+            <label className="block text-[11px] text-slate-400 mb-1 font-mono">Official Dispatch Email</label>
             <input
               type="email"
               value={officerEmail}
               onChange={(e) => setOfficerEmail(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-xs text-slate-800 font-mono"
+              className="w-full bg-[#0d0c18] border border-purple-500/25 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
             />
           </div>
         </div>
 
         {errorMessage && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 text-xs">
+          <div className="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl text-rose-200 text-xs">
             {errorMessage}
           </div>
         )}

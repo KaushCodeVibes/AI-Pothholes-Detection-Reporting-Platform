@@ -39,8 +39,14 @@ export const complaintsApi = {
     return res.data;
   },
 
-  submitComplaint: async (complaintId: string): Promise<ComplaintDetail> => {
-    const res = await apiClient.post<ComplaintDetail>(`/api/v1/complaints/${complaintId}/submit`);
+  submitComplaint: async (complaintId: string, timeoutMinutes?: number): Promise<ComplaintDetail> => {
+    const res = await apiClient.post<ComplaintDetail>(
+      `/api/v1/complaints/${complaintId}/submit`,
+      null,
+      {
+        params: timeoutMinutes ? { timeout_minutes: timeoutMinutes } : undefined,
+      }
+    );
     return res.data;
   },
 

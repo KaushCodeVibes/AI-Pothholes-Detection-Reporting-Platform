@@ -40,6 +40,7 @@ def map_complaint_summary(c: Complaint) -> ComplaintSummary:
         escalation_deadline_utc=c.escalation_deadline_utc,
         current_escalation_level=c.current_escalation_level,
         requires_manual_escalation=c.requires_manual_escalation,
+        location_id=c.location_id,
         created_at=c.created_at,
     )
 
@@ -109,6 +110,7 @@ def create_complaint_draft(
         description=request.description,
         severity=request.severity,
         evidence_urls=request.evidence_urls,
+        location_id=request.location_id,
         actor="API_USER",
     )
     return map_complaint_detail(complaint)
@@ -190,11 +192,15 @@ def reject_complaint(
 @router.post("/complaints/{complaint_id}/submit", response_model=ComplaintDetail)
 def submit_complaint(
     complaint_id: str,
+    timeout_minutes: Optional[int] = Query(
+        None,
+        description="Response deadline in minutes (e.g. 5 for demo response workflow). If omitted, defaults to 24h statutory SLA.",
+    ),
     repo: PotholeRepository = Depends(get_repository),
 ):
     """
     Officially submit an approved complaint.
-    Sets the strict 24-hour SLA acknowledgement deadline and dispatches initial notification.
+    Sets the response deadline (5-minute demo response or 24-hour statutory SLA) and dispatches initial notification.
     """
     complaint = repo.get_complaint_by_id(complaint_id)
     if not complaint:
@@ -204,7 +210,11 @@ def submit_complaint(
         raise ConflictError(f"Complaint must be in APPROVED status before submission. Current: {complaint.status}")
 
     try:
-        submitted = repo.submit_complaint(complaint_id_str=complaint_id, actor="ADMIN_SUBMITTER")
+        submitted = repo.submit_complaint(
+            complaint_id_str=complaint_id,
+            actor="ADMIN_SUBMITTER",
+            escalation_timeout_minutes=timeout_minutes,
+        )
         
         # Dispatch notification to assigned officer if email is configured
         if submitted.assigned_officer_email:

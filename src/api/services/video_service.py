@@ -85,6 +85,7 @@ class VideoService:
         self,
         file: UploadFile,
         custom_video_id: Optional[str] = None,
+        location_id: Optional[str] = None,
     ) -> VideoUploadResponse:
         """
         Stream, validate, store, and register an uploaded video file.
@@ -187,6 +188,7 @@ class VideoService:
                     "total_frames": meta.total_frames,
                     "duration_sec": meta.duration_sec,
                     "fourcc": meta.fourcc,
+                    "location_id": location_id,
                 }
                 self.repo.create_or_update_video(video_db_meta)
             except Exception as db_err:
@@ -203,6 +205,7 @@ class VideoService:
                 duration_sec=meta.duration_sec,
                 fps=meta.fps,
                 resolution=f"{meta.width}x{meta.height}",
+                location_id=location_id,
                 message="Video uploaded and registered successfully.",
             )
 

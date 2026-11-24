@@ -14,6 +14,10 @@ export const jobsApi = {
     return res.data;
   },
 
+  getPreviewUrl: (jobId: string): string => {
+    return `/api/v1/jobs/${jobId}/preview?t=${Date.now()}`;
+  },
+
   // Aliases
   list: async (status?: JobStatus, limit = 50, offset = 0) => {
     const res = await apiClient.get<PaginatedResponse<JobResponse>>('/api/v1/jobs', {

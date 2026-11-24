@@ -103,3 +103,56 @@ def get_db_session(session_factory: Optional[sessionmaker[Session]] = None) -> G
         raise
     finally:
         session.close()
+
+
+def init_database(engine: Optional[Engine] = None) -> None:
+    """Ensure all tables exist, required columns are migrated, and the designated senior operator is registered."""
+    from .models import Base, Operator
+    eng = engine or create_db_engine()
+    Base.metadata.create_all(bind=eng)
+
+    # Auto-migrate SQLite schema evolution columns if missing
+    try:
+        with eng.connect() as conn:
+            raw_conn = getattr(conn, "connection", None)
+            if raw_conn:
+                cursor = raw_conn.cursor()
+                cursor.execute("PRAGMA table_info(videos)")
+                cols = [row[1] for row in cursor.fetchall()]
+                if cols and "annotated_video_path" not in cols:
+                    cursor.execute("ALTER TABLE videos ADD COLUMN annotated_video_path VARCHAR(1024)")
+                    raw_conn.commit()
+    except Exception:
+        pass
+
+    # Ensure designated Senior Operator is registered safely without duplicates
+    factory = get_session_factory(eng)
+    with factory() as session:
+        try:
+            senior_email = "kaustubh.suprabandh_btech24@gsv.ac.in"
+            existing_senior = session.query(Operator).filter(
+                (Operator.email == senior_email) | (Operator.is_senior == True)
+            ).first()
+
+            if not existing_senior:
+                senior_op = Operator(
+                    operator_id="OP_SENIOR_GSV_01",
+                    name="Kaustubh S Sandeep",
+                    email=senior_email,
+                    phone="+91 9045675859",
+                    designation="Senior Operator",
+                    role="SENIOR_OPERATOR",
+                    is_active=True,
+                    is_senior=True,
+                    department="Municipal Grievance Escalations",
+                    jurisdiction="PUNE_MUNICIPAL_CORP",
+                    assigned_locations_json="[]",
+                )
+                session.add(senior_op)
+                session.commit()
+            else:
+                existing_senior.is_senior = True
+                existing_senior.role = "SENIOR_OPERATOR"
+                session.commit()
+        except Exception:
+            session.rollback()
