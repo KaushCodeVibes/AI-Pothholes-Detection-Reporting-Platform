@@ -1,0 +1,43 @@
+# ==============================================================================
+# AI Pothole Detection & Reporting Platform (RoadDefect OS) — Python Requirements
+# ==============================================================================
+
+# Core Framework & Web API
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+pydantic>=2.7.0
+pydantic-settings>=2.2.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.1
+starlette>=0.36.0
+
+# Database & Spatial ORM
+SQLAlchemy>=2.0.28
+alembic>=1.13.1
+GeoAlchemy2>=0.14.7
+psycopg[binary]>=3.1.18
+
+# Computer Vision & Deep Learning
+torch>=2.2.0
+torchvision>=0.17.0
+ultralytics>=8.1.0
+opencv-python-headless>=4.9.0.80
+numpy>=1.26.4
+scipy>=1.12.0
+imageio-ffmpeg>=0.4.9
+
+# Asynchronous Task Queue & Cache
+celery>=5.3.6
+redis>=5.0.3
+
+# Cloud Object Storage
+boto3>=1.34.60
+botocore>=1.34.60
+
+# Email & Notification Templates
+Jinja2>=3.1.3
+
+# Development & Testing
+httpx>=0.27.0
+pytest>=8.1.0
+pytest-cov>=4.1.0

@@ -75,9 +75,13 @@ desktop.ini
 runs/
 yolo_runs/
 *.pt
+*.pth
+*.weights
 *.onnx
 *.engine
 *.torchscript
+*.tflite
+*.safetensors
 wandb/
 
 # --- Large Dataset Binaries (PNG Images & MP4 Videos) ---

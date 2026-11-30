@@ -1,36 +1,87 @@
-# AI Pothole Detection & Government Escalation Platform
+# RoadDefect OS — AI Pothole Detection & Municipal Escalation Platform
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C.svg)](https://pytorch.org/)
-[![Ultralytics](https://img.shields.io/badge/YOLO-v8%20%7C%20v11%20%7C%20YOLO26-00FFFF.svg)](https://github.com/ultralytics/ultralytics)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-PostGIS-336791.svg)](https://postgis.net/)
-[![License](https://img.shields.io/badge/License-Proprietary-red.svg)]()
+[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB.svg?style=flat&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688.svg?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19.x-61DAFB.svg?style=flat&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C.svg?style=flat&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Ultralytics YOLO](https://img.shields.io/badge/YOLO-v8%20%7C%20v11%20%7C%20YOLO26s-00FFFF.svg?style=flat&logo=yolo&logoColor=black)](https://github.com/ultralytics/ultralytics)
+[![PostgreSQL PostGIS](https://img.shields.io/badge/Database-PostgreSQL%20%2B%20PostGIS%20%7C%20SQLite-336791.svg?style=flat&logo=postgresql&logoColor=white)](https://postgis.net/)
+[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-v4.x-38B2AC.svg?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 
-An end-to-end computer vision and civic intelligence platform designed to ingest dashcam footage, detect road surface hazards (potholes), compute spatial geo-locations, eliminate duplicate reports via spatiotemporal tracking, and automatically escalate unresolved defects to municipal authorities with an immutable audit trail.
+**RoadDefect OS** is an end-to-end computer vision and civic intelligence platform engineered to automate road surface hazard detection from vehicle dashcam video streams. The platform synchronizes raw video frames with GPS telemetry, performs deep learning object detection (YOLO), tracks defects across consecutive frames using ByteTrack, clusters spatial occurrences with Haversine deduplication, and orchestrates an immutable municipal grievance workflow with automated 24-hour SLA escalation.
 
 ---
 
 ## Table of Contents
 - [Executive Overview](#executive-overview)
+- [Problem Statement & Motivation](#problem-statement--motivation)
+- [Core Objectives](#core-objectives)
+- [Key Features](#key-features)
 - [System Architecture](#system-architecture)
-- [Project Roadmap & Status](#project-roadmap--status)
-- [Phase 1 Dataset Engineering](#phase-1-dataset-engineering)
+- [Technology Stack](#technology-stack)
+- [Computer Vision & AI Methodology](#computer-vision--ai-methodology)
+  - [Model Architecture & Specifications](#model-architecture--specifications)
+  - [Verified Evaluation Metrics](#verified-evaluation-metrics)
+- [Processing & Escalation Workflows](#processing--escalation-workflows)
+  - [Video Ingestion & Detection Pipeline](#video-ingestion--detection-pipeline)
+  - [Municipal Grievance Lifecycle & SLA Escalation](#municipal-grievance-lifecycle--sla-escalation)
 - [Repository Structure](#repository-structure)
-- [Dataset Storage & Transfer Strategy](#dataset-storage--transfer-strategy)
-- [College Workstation Environment Setup](#college-workstation-environment-setup)
-- [Engineering Standards & Governance](#engineering-standards--governance)
+- [Installation & Setup](#installation--setup)
+  - [Prerequisites](#prerequisites)
+  - [Backend Setup](#backend-setup)
+  - [Frontend Setup](#frontend-setup)
+- [Environment Configuration](#environment-configuration)
+- [How to Run](#how-to-run)
+  - [Dual-Server Development Setup](#dual-server-development-setup)
+  - [Standalone Pipeline Execution (CLI)](#standalone-pipeline-execution-cli)
+- [Dataset Engineering & Reconstruction](#dataset-engineering--reconstruction)
+- [Limitations & Future Scope](#limitations--future-scope)
+- [Author & Acknowledgments](#author--acknowledgments)
 
 ---
 
 ## Executive Overview
 
-Potholes cause severe vehicular damage, traffic congestion, and fatal road accidents. Current municipal reporting relies on slow, manual citizen complaints. This platform automates the entire lifecycle:
-1. **Automated Vision Pipeline**: Real-time object detection on vehicle dashcam video streams.
-2. **Spatiotemporal Tracking & Deduplication**: Tracking detections across sequential frames using ByteTrack and clustering spatial reports within configurable GPS radius thresholds to prevent complaint flooding.
-3. **Geo-Location Estimation**: Synchronizing vehicle GPS metadata (NMEA/GPX) with video timestamps and camera extrinsics.
-4. **Civic Escalation Engine**: Automated mapping of GPS coordinates to municipal jurisdiction boundaries, dispatching official complaints with photo evidence, and triggering hierarchical escalations if unaddressed after 24 hours.
-5. **Lifecycle Auditing**: Tracking complaint status from submission to field inspection, repair verification, and resolution.
+Unrepaired potholes lead to vehicular damage, severe traffic congestion, and fatal road accidents globally. Traditional municipal reporting relies heavily on manual, slow, citizen-driven complaints that lack verified spatial coordinates and photographic evidence. 
+
+**RoadDefect OS** replaces reactive reporting with an automated, proactive civic intelligence pipeline:
+1. **Automated Vision Pipeline**: High-accuracy pothole detection on vehicle dashcam video streams.
+2. **Spatial Synchronization**: Frame-accurate GPS track matching (GPX/CSV) to pinpoint real-world coordinates.
+3. **Multi-Object Tracking (ByteTrack)**: Persistent tracking across sequential video frames to synthesize distinct physical potholes.
+4. **Spatial Deduplication**: Haversine clustering to group reports within configurable physical distance thresholds (preventing ticket spamming).
+5. **Civic Escalation Engine**: Automated mapping to municipal monitoring sectors, dispatching official complaints with photo evidence and enforcing a strict 24-hour statutory response deadline.
+
+---
+
+## Problem Statement & Motivation
+
+- **Road Hazard Crisis**: Deteriorating road surfaces pose significant safety hazards to commuters, commercial fleets, and emergency services.
+- **Reporting Bottlenecks**: Citizens rarely report defects due to cumbersome municipal hotlines, resulting in hazards remaining unaddressed for weeks or months.
+- **Complaint Duplication**: A single high-traffic pothole often generates dozens of redundant reports, overwhelming municipal administrative capacity.
+- **Lack of Accountability**: Municipal field officers frequently lack automated tracking, SLAs, and immutable audit logs to verify inspection and repair status.
+
+---
+
+## Core Objectives
+
+- Develop a lightweight, accurate deep-learning model calibrated for road surface defects.
+- Implement robust multi-object tracking to distinguish between a pothole visible across 30 consecutive video frames and 30 separate potholes.
+- Provide a responsive, high-performance web dashboard with real-time Leaflet GIS mapping, video inspection, and governance auditing.
+- Automate statutory municipal escalation workflows with email dispatch and SLA breach tracking.
+- Deliver dual-database architectural support: local zero-config SQLite for rapid field trials and PostgreSQL + PostGIS for enterprise deployment.
+
+---
+
+## Key Features
+
+- **Uploaded Videos & Video Library**: Stream original dashcam footage, view processing progress, review live frame previews, stream browser-playable H.264 annotated outputs, and download processed media.
+- **Interactive View Stats Console**: Clean 2-column menu layout displaying detection counts, unique pothole tallies, empirical average confidences by category (High, Medium, Low), video ingestion metadata, location binding, operator assignments, model parameters, and Phase 2 benchmark validation.
+- **Interactive GIS Map Console**: Leaflet-based geospatial visualization featuring marker clusters, severity color-coding, sector boundaries, and location-detail inspector panels.
+- **Municipal Grievance Lifecycle**: State machine transitions (`DRAFT` $\to$ `PENDING_REVIEW` $\to$ `APPROVED` $\to$ `SUBMITTED` $\to$ `ACKNOWLEDGED` $\to$ `RESOLVED` / `REJECTED`) with an immutable audit log recording every transition, actor, and timestamp.
+- **Automated 24-Hour SLA Escalation**: Dedicated background worker monitoring pending acknowledgments; automatically promotes complaints from Level 1 (Junior Engineer) to Level 2 (Executive Engineer) upon deadline breach.
+- **Sector & Operator Management**: Direct assignment of maintenance corridors to municipal jurisdictions, road names, and designated field officers.
+- **Database Administration Console**: In-app schema inspection, connection status verification, and telemetry auditing.
 
 ---
 
@@ -38,178 +89,366 @@ Potholes cause severe vehicular damage, traffic congestion, and fatal road accid
 
 ```mermaid
 flowchart TD
-    A[Dashcam Video Stream / Files] --> B[Frame Extraction & GPS Sync]
-    B --> C[Custom YOLO Pothole Detector]
-    C --> D[ByteTrack Multi-Object Tracking]
-    D --> E[Spatial Deduplication Engine]
-    E --> F[(PostgreSQL + PostGIS)]
-    E --> G[(S3 / MinIO Evidence Vault)]
-    F --> H[Jurisdiction & Boundary Matcher]
-    H --> I[Civic Dispatcher & Notification API]
-    I --> J[Municipal Officer / Authority Portal]
-    I --> K[Escalation Timer: 24h SLA Monitor]
-    K -->|Unacknowledged| L[Senior Municipal Escalation]
+    subgraph INGESTION["1. Video & Telemetry Ingestion"]
+        A[Dashcam Video MP4] --> B[Frame Extractor - OpenCV]
+        C[GPS Track GPX/CSV] --> D[GPS Synchronizer - Linear Interpolation]
+        B & D --> E[Synchronized Frame + Lat/Lng Stream]
+    end
+
+    subgraph AI_PIPELINE["2. AI Perception & Tracking"]
+        E --> F[YOLO26s Custom Pothole Detector]
+        F --> G[ByteTrack Kalman + IoU Multi-Object Tracker]
+        G --> H[Physical Track & Observation Synthesizer]
+        H --> I[Spatial Deduplicator - Haversine Clustering]
+    end
+
+    subgraph STORAGE["3. Storage & Evidence Vault"]
+        I --> J[(SQLAlchemy ORM - SQLite / PostGIS)]
+        I --> K[Local Storage / AWS S3 Evidence Vault]
+        B & F --> L[imageio-ffmpeg H.264 Browser Video Exporter]
+    end
+
+    subgraph GOVERNANCE["4. Civic Governance & Escalation"]
+        J --> M[FastAPI REST API Layer]
+        M --> N[Municipal Officer Dashboard - React 19]
+        J --> O[24-Hour SLA Escalation Monitor]
+        O -->|Breach Alert| P[Level 2 Senior Escalation Notification]
+    end
 ```
 
 ---
 
-## Project Roadmap & Status
+## Technology Stack
 
-| Phase | Description | Status | Deliverables / Notes |
-| :--- | :--- | :---: | :--- |
-| **Phase 1** | **Dataset Preparation** | **COMPLETED ✅** | 665 images, 1,739 validated objects, 80/10/10 split, YOLO YAML |
-| **Phase 2** | **Custom YOLO Training & Benchmarking** | **COMPLETED ✅** | YOLO26s Phase 2 weights integrated (89.63% mAP@50, 92.57% Precision) |
-| **Phase 3** | **Video Ingestion & GPS Synchronization** | **COMPLETED ✅** | Frame extraction, GPX/CSV synchronization, MP4 stream processing |
-| **Phase 4** | **Object Tracking & Spatial Deduplication** | **COMPLETED ✅** | ByteTrack multi-object tracking, spatial candidate clustering |
-| **Phase 5** | **Database & PostGIS Infrastructure** | **COMPLETED ✅** | SQLAlchemy models, Alembic migrations, spatial schema, repository layer |
-| **Phase 6** | **Core Backend API & Object Storage** | **COMPLETED ✅** | FastAPI REST services, LocalFilesystem & S3 storage adapters |
-| **Phase 7** | **Background Worker & Escalation Engine** | **COMPLETED ✅** | Celery/thread worker, 24h statutory SLA monitor, complaint lifecycle |
-| **Phase 8** | **Frontend Dashboard & GIS Visualization** | **COMPLETED ✅** | React 19, Vite, Tailwind v4, Leaflet GIS map, RoadDefect OS UI |
-| **Phase 9** | **End-to-End Integration & Governance** | **COMPLETED ✅** | Video library stats, live detection preview, audit history & governance |
-
-For detailed phase histories, review [`PHASE_STATUS.md`](PHASE_STATUS.md).
+| Layer | Technologies | Purpose |
+| :--- | :--- | :--- |
+| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4 | Responsive civic dashboard, landing page, video inspection & GIS map |
+| **Mapping & UI Icons** | Leaflet, React-Leaflet, Lucide React | Geospatial defect plotting, marker clustering, dark-purple UI system |
+| **Backend API** | FastAPI, Starlette, Pydantic v2 | High-throughput asynchronous REST API services |
+| **Database & ORM** | SQLAlchemy 2.0, Alembic, SQLite, PostgreSQL + PostGIS | Dual-mode persistence, spatial geometry indexing, migration management |
+| **Deep Learning** | PyTorch 2.x, Ultralytics YOLO26s | Object detection for road surface hazards |
+| **Computer Vision** | OpenCV (cv2), imageio-ffmpeg | Frame extraction, coordinate rendering, H.264 video encoding |
+| **Object Tracking** | ByteTrack, Scipy, NumPy | Kalman filter tracking across video sequences |
+| **Task Queue & Async** | Celery 5.x, Redis, Python threading | Background video processing, SLA timer polling |
+| **Notifications** | Jinja2, SMTP, Mock Provider | Automated municipal grievance dispatch |
 
 ---
 
-## Phase 1 Dataset Engineering
+## Computer Vision & AI Methodology
 
-Phase 1 established a rigorously audited, cleaned, and leakage-free dataset foundation:
+### Model Architecture & Specifications
 
-### 1. Checkpoint 1: Comprehensive Dataset Audit
-- **Raw Assets**: 665 PNG images, 665 Pascal VOC XML annotations, 1,740 bounding boxes, 3 dashcam video clips (~54.3s total).
-- **Audit Findings**:
-  - 0 exact or perceptual duplicate images.
-  - 25 Pascal VOC boundary coordinate defects (19 with `xmin=0`, 5 with `ymin=0`, 1 with `xmax=401`).
-  - 1 false annotation (`potholes58.xml` Object 2: 1×2 px single-click point artifact).
-  - 180 low-contrast images, 1 borderline blurry image (`potholes483.png`).
+The detection backbone employs a custom **YOLO26s** architecture trained on validated, bounding-box clamped road surface hazard datasets. 
 
-### 2. Checkpoint 2: Dataset Cleaning & Clamping
-- Created isolated working directory `Dataset_Cleaned/` leaving original `Dataset/` 100% read-only and pristine.
-- Clamped all 25 boundary violations to valid 1-based inclusive Pascal VOC boundaries ($1 \le \text{coord} \le \text{dimension}$).
-- Formally excluded the false 1×2 px artifact (`potholes58.xml` Obj 2).
-- Cleaned dataset holds **665 images** and **1,739 verified bounding boxes**.
+- **Weights Identifier**: `baseline_yolo26s_attempt2` (`best.pt`)
+- **Checksum (SHA-256)**: `F636C46DA8CF44EF4D7AC0D9F763A2964DFD037240F0FDE8725CE5A5C2BF1D65`
+- **Trained Epochs**: 100 epochs (Best checkpoint at epoch 88)
+- **Input Resolution**: $640 \times 640$ px (canonical image size)
+- **Operational Confidence Threshold**: $\ge 0.70$ (strict production filter; field UI allows $\ge 0.25$)
+- **NMS IoU Threshold**: $0.60$
 
-### 3. Checkpoint 3: YOLO Dataset Formatting & Split
-- Generated `dataset_yolo/` adhering to Ultralytics YOLO layout.
-- Applied deterministic 80/10/10 random image-level split (`SEED = 42`):
-  - **Train**: 532 images (1,391 bounding boxes)
-  - **Validation**: 66 images (187 bounding boxes)
-  - **Test**: 67 images (161 bounding boxes)
-  - **Total**: 665 images (1,739 bounding boxes, 0 cross-split leakage).
-- Converted using 1-based inclusive Pascal VOC formulas:
-  $$x_{\text{center}} = \frac{x_{\min} + x_{\max} - 1.0}{2.0 \times W}, \quad y_{\text{center}} = \frac{y_{\min} + y_{\max} - 1.0}{2.0 \times H}$$
-  $$w = \frac{x_{\max} - x_{\min} + 1.0}{W}, \quad h = \frac{y_{\max} - y_{\min} + 1.0}{H}$$
-- Generated `dataset_yolo/data.yaml` configured for single-class detection (`pothole`).
+### Verified Evaluation Metrics
+
+> *Metrics extracted directly from supervised validation ground-truth evaluation ([`weights/model_metadata.json`](weights/model_metadata.json)).*
+
+#### Supervised Phase 2 Validation Set (66 images, 187 ground-truth potholes)
+| Metric | Value | Technical Note |
+| :--- | :---: | :--- |
+| **mAP@50** | **81.23%** | Peak validation mean Average Precision at 0.50 IoU |
+| **mAP@50–95** | **60.14%** | Strict multi-IoU threshold mean Average Precision |
+| **Precision** | **92.57%** | True positives: 137, False positives: 11 |
+| **Recall** | **73.26%** | Defect coverage rate at operating threshold |
+| **F1 Score** | **81.79%** | Harmonic mean of precision and recall |
+
+#### Holdout Test Set (67 images, 161 ground-truth potholes)
+| Metric | Value | Technical Note |
+| :--- | :---: | :--- |
+| **Precision** | **95.19%** | True positives: 99, False positives: 5 |
+| **Recall** | **61.49%** | Conservative high-confidence classification |
+| **F1 Score** | **74.72%** | Test set harmonic mean |
+
+---
+
+## Processing & Escalation Workflows
+
+### Video Ingestion & Detection Pipeline
+
+```
+[Upload Video] 
+      │
+      ▼
+1. Metadata Inspection: Container, codec, frame count, resolution, FPS validation
+      │
+      ▼
+2. Frame Extraction: Sampled at target frequency (default: 1.0 fps or custom interval)
+      │
+      ▼
+3. GPS Telemetry Synchronization: Linear time-matched interpolation against GPX/CSV tracks
+      │
+      ▼
+4. YOLO Perception: Deep learning inference generating candidate bounding boxes & confidences
+      │
+      ▼
+5. ByteTrack Multi-Object Association: Assigns continuous Track IDs across temporal frames
+      │
+      ▼
+6. Observation Synthesis: Aggregates track observations into single distinct physical defects
+      │
+      ▼
+7. Spatial Deduplication: Haversine distance clustering groups co-located reports (radius: 15m)
+      │
+      ▼
+8. Transactional Persistence & Export: Commits DB entities and renders browser-playable H.264 MP4
+```
+
+### Municipal Grievance Lifecycle & SLA Escalation
+
+```
+                  ┌───────────────┐
+                  │     DRAFT     │
+                  └───────┬───────┘
+                          │ (Assign Location / Officer)
+                          ▼
+               ┌───────────────────────┐
+               │    PENDING_REVIEW     │
+               └───────┬───────────────┘
+                       │
+         ┌─────────────┴─────────────┐
+         ▼                           ▼
+  ┌───────────────┐          ┌───────────────┐
+  │   REJECTED    │          │   APPROVED    │
+  └───────────────┘          └───────┬───────┘
+                                     │ (Dispatch to Field Authority)
+                                     ▼
+                             ┌───────────────┐
+                             │   SUBMITTED   │ ──► [24h SLA Countdown Started]
+                             └───────┬───────┘
+                                     │
+                    ┌────────────────┴────────────────┐
+                    ▼                                 ▼
+             [Within 24h]                      [Exceeds 24h]
+                    │                                 │
+                    ▼                                 ▼
+         ┌─────────────────────┐           ┌─────────────────────┐
+         │    ACKNOWLEDGED     │           │      ESCALATED      │
+         └──────────┬──────────┘           │  (Level 1 -> 2)     │
+                    │                      └──────────┬──────────┘
+                    ▼                                 │
+         ┌─────────────────────┐                      ▼
+         │      RESOLVED       │ ◄────────────────────┘
+         └─────────────────────┘
+```
 
 ---
 
 ## Repository Structure
 
 ```
-D:\PothHole Detection\
-├── .gitignore                     # Ignores image binaries, video files, weights, and caches
-├── README.md                      # Platform overview and developer documentation
-├── PROJECT_CONTEXT.md             # Project vision, rules, and technical standards
-├── PHASE_STATUS.md                # Real-time lifecycle and checkpoint tracker
-├── DECISIONS.md                   # Architecture Decision Records (ADRs)
-├── Dataset/                       # [ORIGINAL READ-ONLY] Raw dataset
-│   ├── annotations/               # 665 original Pascal VOC XML files
-│   ├── images/                    # 665 raw PNG images (tracked via .gitkeep)
-│   └── Videos/                    # 3 dashcam MP4 videos (tracked via .gitkeep)
-├── Dataset_Cleaned/               # [CLEANED] Validated working dataset
-│   ├── annotations/               # 665 cleaned Pascal VOC XML files
-│   └── images/                    # 665 PNG images (tracked via .gitkeep)
-├── dataset_yolo/                  # [YOLO READY] Model-ready splits
-│   ├── data.yaml                  # Ultralytics dataset configuration
-│   ├── images/                    # Image split directories (train/val/test .gitkeep)
-│   └── labels/                    # YOLO TXT format annotations
-│       ├── train/                 # 532 label files (1,391 boxes)
-│       ├── val/                   # 66 label files (187 boxes)
-│       └── test/                  # 67 label files (161 boxes)
-├── docs/                          # Comprehensive technical reports & manifests
-│   └── phase-1/
-│       ├── checkpoint-1/          # Audit summaries, CSV logs, visual reviews
-│       ├── checkpoint-2/          # Cleaning reports & cleaning_changelog.csv
-│       ├── checkpoint-3/          # YOLO conversion reports & split_manifest.csv
-│       └── review/                # Coordinate convention and zero-inventory studies
-└── scripts/
-    └── reconstruct_dataset.py     # Deterministic YOLO split rebuilder utility
+.
+├── frontend/                          # React 19 + TypeScript + Vite UI Console
+│   ├── src/
+│   │   ├── api/                       # Typed Axios API clients (videos, complaints, etc.)
+│   │   ├── components/                # Modular UI components (Map, Modals, Video Library)
+│   │   │   ├── video/                 # VideoUploader, ProcessModal, VideoStatsModal
+│   │   │   ├── map/                   # PotholeMap, LocationDetailPanel, ObservationPanel
+│   │   │   └── complaint/             # ApprovalModal, RejectionModal, SubmitModal
+│   │   └── pages/                     # Overview, Videos, Map, Complaints, Escalations, Database
+│   ├── package.json                   # Frontend dependencies & scripts
+│   └── vite.config.ts                 # Vite bundler configuration & API proxy
+├── src/                               # Backend Application & AI Modules
+│   ├── api/                           # FastAPI application, routers, schemas, dependencies
+│   │   ├── routers/                   # videos, jobs, observations, complaints, escalations, locations
+│   │   └── schemas/                   # Pydantic v2 data transfer schemas
+│   ├── database/                      # SQLAlchemy models, repository layer, session config
+│   ├── deduplication/                 # Haversine spatial candidate clustering
+│   ├── detection/                     # YOLO model adapter & configuration
+│   ├── gps/                           # GPX and CSV telemetry parsers & frame synchronizer
+│   ├── notifications/                 # Notification services (SMTP & Mock provider)
+│   ├── pipeline/                      # Standalone video pipeline runners
+│   ├── storage/                       # Local filesystem & AWS S3/MinIO storage adapters
+│   ├── tracking/                      # ByteTrack Kalman filter tracker implementation
+│   ├── video/                         # Frame extraction & video codec handling
+│   └── workers/                       # Pipeline runner, Celery tasks, escalation worker
+├── tests/                             # Comprehensive unit & integration test suite (100 tests)
+├── weights/                           # Model weights directory (metadata tracked, .pt gitignored)
+│   └── model_metadata.json            # Model SHA-256 checksum & benchmark audit report
+├── scripts/                           # Standalone utility & pipeline CLI scripts
+├── docs/                              # Architecture decision records & phase documentation
+├── .env.example                       # Documented environment variable template
+├── .gitignore                         # Comprehensive exclusion of models, secrets, videos, datasets
+├── alembic.ini                        # Alembic database migration configuration
+├── docker-compose.yml                 # PostGIS container orchestration
+├── PHASE_STATUS.md                    # Detailed checkpoint progress tracker
+├── requirements.txt                   # Production Python package dependencies
+└── README.md                          # Project documentation
 ```
 
 ---
 
-## Dataset Storage & Transfer Strategy
+## Installation & Setup
 
-### Why Image Binaries Are Excluded from Git
-The project contains 665 PNG images (~334 MB) across three separate directories (`Dataset/`, `Dataset_Cleaned/`, and `dataset_yolo/`), totaling over 1.0 GB of raw binary data, plus 10 MB of dashcam MP4 videos. 
+### Prerequisites
+- **Python**: Version `3.10` or higher (`3.11`, `3.12`, `3.13` supported)
+- **Node.js**: Version `18.x` or higher (`npm` included)
+- **Git**: Version `2.x`+
+- **Hardware**: CPU supported; NVIDIA GPU recommended for accelerated YOLO inference
 
-Committing image binaries to GitHub would:
-- Bloat the repository history unnecessarily.
-- Trigger Git LFS bandwidth and storage quota limits.
-- Slow down cloning and branch switching on target workstations.
+### Backend Setup
 
-### Lean Git Architecture (~10.5 MB)
-All code, scripts, configuration (`data.yaml`), documentation, Pascal VOC XMLs, YOLO label TXTs, and the exact split manifest (`split_manifest.csv`) are tracked in Git. The repository is lightweight and clones in seconds.
-
-### Reconstructing the Dataset on Any Machine
-To populate the images on any workstation (e.g., college HP workstation):
-
-1. **Transfer the image pool**:
-   Copy the 665 PNG images into `Dataset_Cleaned/images/` or `Dataset/images/` via USB drive, zip archive, or Google Drive / OneDrive.
-2. **Run the reconstruction utility**:
+1. **Clone the Repository**:
    ```bash
-   python scripts/reconstruct_dataset.py --source Dataset_Cleaned/images
+   git clone https://github.com/KaushCodeVibes/AI-Pothholes-Detection-Reporting-Platform.git
+   cd AI-Pothholes-Detection-Reporting-Platform
    ```
-   The script reads `docs/phase-1/checkpoint-3/split_manifest.csv` and deterministically populates `dataset_yolo/images/train/`, `dataset_yolo/images/val/`, and `dataset_yolo/images/test/` with the exact verified splits.
+
+2. **Create and Activate a Virtual Environment**:
+   ```bash
+   # Linux / macOS:
+   python3 -m venv .venv
+   source .venv/bin/activate
+
+   # Windows (PowerShell):
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+3. **Install Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Configure Environment Variables**:
+   ```bash
+   cp .env.example .env
+   # Edit .env to adjust database URL or storage paths if desired
+   ```
+
+### Frontend Setup
+
+1. **Navigate to the Frontend Directory**:
+   ```bash
+   cd frontend
+   ```
+
+2. **Install Node Modules**:
+   ```bash
+   npm install
+   ```
 
 ---
 
-## College Workstation Environment Setup
+## Environment Configuration
 
-An environment audit was performed on the college HP training machine:
+Copy `.env.example` to `.env`. Key configuration options include:
 
-### Workstation Hardware
-- **GPU**: NVIDIA GeForce RTX 2050 Laptop GPU
-- **VRAM**: 4.0 GB GDDR6
-- **Driver**: 610.91 (Supports CUDA 13.3)
-- **RAM**: 16 GB DDR4
-- **Storage**: ~97.6 GB free on `D:\` drive
+```ini
+# Environment Mode
+ENVIRONMENT=development
+LOG_LEVEL=INFO
 
-### PyTorch CUDA Installation (Action Required on Workstation)
-The audit identified that the existing Python environment has CPU-only PyTorch installed (`2.7.1+cpu`). To enable GPU-accelerated YOLO training, execute the following commands in the workstation environment:
+# Database Connection (Default: Zero-config SQLite)
+DATABASE_URL=sqlite:///./pothole_dev.db
 
-```bash
-# 1. Activate project virtual environment
-Set-Location "D:\PothHole Detection"
-# If creating a fresh virtual environment:
-# python -m venv .venv
-# .\.venv\Scripts\Activate.ps1
+# Production PostGIS Database (Optional)
+# DATABASE_URL=postgresql+psycopg://pothole_user:password@localhost:5432/pothole_db
 
-# 2. Uninstall CPU-only PyTorch
-pip uninstall torch torchvision torchaudio -y
+# Object Storage ("local" or "s3")
+STORAGE_BACKEND=local
+STORAGE_LOCAL_ROOT=data/storage
 
-# 3. Install CUDA-enabled PyTorch (CUDA 12.4 recommended for Driver 610.91)
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+# Celery Task Queue (Set true to run asynchronously in FastAPI threads without Redis daemon)
+CELERY_TASK_ALWAYS_EAGER=true
 
-# 4. Install Ultralytics and dependencies
-pip install ultralytics opencv-python pandas pyyaml
-
-# 5. Verify CUDA availability
-python -c "import torch; print('CUDA Available:', torch.cuda.is_available()); print('Device Name:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
+# YOLO Model Configuration
+YOLO_WEIGHTS_PATH=weights/best.pt
+YOLO_CONF_THRESHOLD=0.70
+YOLO_IOU_THRESHOLD=0.60
+YOLO_DEVICE=cpu
 ```
 
-### Phase 2 Training Parameters (Calibrated for 4 GB VRAM)
-- Model: `yolo11s.pt` or `yolo8s.pt`
-- Image Size: `imgsz=640`
-- Batch Size: `batch=8` or `batch=16`
-- Precision: `half=True` (FP16 mixed precision)
-- Workers: `workers=2`
+---
+
+## How to Run
+
+### Dual-Server Development Setup
+
+#### Terminal 1 — FastAPI Backend Server:
+```bash
+python -m uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+```
+- **Backend API Root**: `http://localhost:8000`
+- **Swagger Documentation**: `http://localhost:8000/docs`
+- **ReDoc Documentation**: `http://localhost:8000/redoc`
+- **Health Check**: `http://localhost:8000/api/v1/health`
+
+#### Terminal 2 — Vite React Frontend:
+```bash
+cd frontend
+npm run dev
+```
+- **Web Console UI**: `http://localhost:3000`
 
 ---
 
-## Engineering Standards & Governance
+### Standalone Pipeline Execution (CLI)
 
-1. **Non-Destructive Data Policy**: Original data in `Dataset/` is never modified or deleted.
-2. **Deterministic Reproducibility**: All dataset splits, cleaning logic, and training runs use explicit seeds (`SEED = 42`) and manifests.
-3. **Traceability & Auditing**: Every data modification is tracked via Architecture Decision Records ([`DECISIONS.md`](DECISIONS.md)) and changelogs.
-4. **Zero Hardcoded Secrets**: All environment variables, API tokens, and database credentials must reside in non-committed `.env` files.
+You can execute end-to-end processing without launching the browser:
+
+- **Run Video Extraction & GPS Synchronization**:
+  ```bash
+  python scripts/run_video_pipeline.py --video Dataset/Videos/cityRoad_potHoles.mp4 --fps 1.0
+  ```
+
+- **Run Object Tracking & Spatial Deduplication**:
+  ```bash
+  python scripts/run_tracking_pipeline.py --video-id cityRoad_potHoles --demo-mock --deduplicate
+  ```
+
+- **Run the 24-Hour Municipal SLA Escalation Check**:
+  ```bash
+  python -c "from src.workers.escalation_worker import run_escalation_check; print(run_escalation_check())"
+  ```
+
+- **Run Full Automated Test Suite**:
+  ```bash
+  python -m unittest discover tests/ "test_*.py"
+  ```
+
+---
+
+## Dataset Engineering & Reconstruction
+
+To maintain repository efficiency and prevent Git LFS bandwidth limits, raw image binaries and model weights are intentionally excluded via `.gitignore`. 
+
+- **Original Annotated Dataset**: 665 Pascal VOC XML annotations and 1,739 verified bounding boxes across train, val, and test splits.
+- **Deterministic Dataset Reconstruction**:
+  If you have the image binary archive, populate the splits deterministically using the manifest:
+  ```bash
+  python scripts/reconstruct_dataset.py --source /path/to/raw/images
+  ```
+- **Model Checkpoints**: Download or place your trained `best.pt` file inside the `weights/` directory.
+
+---
+
+## Limitations & Future Scope
+
+### Current Limitations
+- **Hardware Extrinsics**: GPS coordinates represent vehicle dashcam location rather than physical depth-projected road coordinates.
+- **Lighting Extremes**: Severe night-time or low-contrast wet pavement conditions can reduce detection recall.
+- **Weather Sensitivity**: Heavy rain obscuring the windshield can trigger false positives from road water puddles.
+
+### Future Scope
+- **Stereo Vision & Monocular Depth Estimation**: Integrating depth maps (e.g., MiDaS or Depth-Anything) to calculate physical pothole volume and crater depth.
+- **Edge Deployment**: Compiling models to TensorRT and ONNX for real-time onboard processing on NVIDIA Jetson or Raspberry Pi units.
+- **Mobile Fleet Telematics**: Native Android / iOS applications for field survey drivers with automated telemetry streaming.
+
+---
+
+## Author & Acknowledgments
+
+- **Platform Architect & Maintainer**: [KaushCodeVibes](https://github.com/KaushCodeVibes)
+- **Framework Acknowledgments**:
+  - [Ultralytics](https://github.com/ultralytics/ultralytics) for the YOLO perception framework
+  - [FastAPI](https://fastapi.tiangolo.com/) for modern Python asynchronous APIs
+  - [Leaflet](https://leafletjs.com/) for open-source geospatial visualization
+  - [ByteTrack](https://github.com/ifzhang/ByteTrack) for simple, high-performance multi-object tracking
